@@ -20,6 +20,6 @@ public class SupplyOrderAddRequest {
 
     private String transaction_id;
 
-    private String delivery_address;
+    private String pickup_address;
     
 }

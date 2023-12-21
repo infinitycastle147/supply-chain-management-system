@@ -20,9 +20,9 @@ public class W2WOrder {
 
     private String quantity;
 
-    private String warehouse_id;
+    private String s_warehouse_id;
 
-    private String supplier_id;
+    private String r_warehouse_id;
 
     private String total_amount;
 
@@ -30,14 +30,8 @@ public class W2WOrder {
 
     private String date_time;
 
-    private String payment_method;
-
-    private String transaction_id;
-
     private String delivery_man_id;
 
     private String delivered_date_time;
-
-    private String pickup_address;
     
 }

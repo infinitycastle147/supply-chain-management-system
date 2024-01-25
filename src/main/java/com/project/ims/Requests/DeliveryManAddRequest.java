@@ -17,6 +17,4 @@ public class DeliveryManAddRequest {
     private String phone;
     
     private String warehouseId;
-
-    private String status;
 }

@@ -12,8 +12,8 @@ const OrderDetailsDialog = ({ isOpen, handleClose, details }) => {
 
     return (
         <Modal show={isOpen} onHide={handleClose}>
-            <Modal.Header closeButton>
-                <Modal.Title style={{ fontSize: "1rem" }}>w2wOrder-no. - {w2worder && (w2worder.id)}</Modal.Title>
+            <Modal.Header closeButton style={{ fontSize: "1rem" }}>w2wOrder-no. - {w2worder && (w2worder.id)}
+              
             </Modal.Header>
 
             <Modal.Body>

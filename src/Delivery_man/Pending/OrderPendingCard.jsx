@@ -110,7 +110,7 @@ function HoverCardWithHeaderExample({ data }) {
         <span style={{marginLeft:"700px"}}>Order no. :- {order.id}</span>
       </Card.Header>
       <Card.Body style={{ display: 'flex', flexDirection: 'row', background: "#FFFAFA" }}>
-        <div style={{ flex: 1.4 }}>
+        <div style={{ flex: 0.5 }}>
         <Card.Text style={{ color: '#000', fontSize: "1rem" }}><span style={{fontStyle:"italic"}}>Customer name :  {user.name}</span></Card.Text>
          <Card.Text style={{ color: '#000', fontSize: "1rem" }}><span style={{fontStyle:"italic"}}>Customer phone :{user.phone}</span></Card.Text>
          <Card.Text style={{ color: '#000', fontSize: "1rem" }}><span style={{fontStyle:"italic"}}>Customer Address :  {customer.address}, {customer.pincode}</span></Card.Text>

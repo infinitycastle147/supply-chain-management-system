@@ -28,7 +28,7 @@ import com.project.ims.Services.UserService;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = {"https://REMOVED_PASSWORD-ims.vercel.app/","http://localhost:3000"}, allowedHeaders = "*", allowCredentials = "true")
+@CrossOrigin(origins = {"https://REMOVED_PASSWORD-ims.vercel.app/","http://localhost:3000","http://localhost:3001"}, allowedHeaders = "*", allowCredentials = "true")
 public class SupplierController {
 
     // necessary dependency injections

@@ -24,7 +24,10 @@ export default function Dashboard() {
   const [analysis, setAnalysis] = React.useState();
 
   const getAnalysis = async () => {
-    await Axios.get("http://localhost:5001/get-analytics").then((response) => {
+    const token = localStorage.getItem("jwt");
+    await Axios.get("http://localhost:8080/api/admin/analytics/overview", {
+      headers: { Authorization: `Bearer ${token}` },
+    }).then((response) => {
       setAnalysis(response.data);
     });
   };

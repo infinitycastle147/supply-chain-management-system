@@ -17,7 +17,10 @@ import Axios from "axios";
 async function getOngoingOrder(delivery_man_id)
 {
   // make a request to get ongoing order
-  return await Axios.get(`http://localhost:5001/deliveryman/${delivery_man_id}/current-order`).then((response) => {
+  const token = localStorage.getItem("jwt");
+  return await Axios.get(`http://localhost:8080/api/deliveryman/${delivery_man_id}/current-order`, {
+    headers: { Authorization: `Bearer ${token}` },
+  }).then((response) => {
     let ongoing_order = null;
     for (const [key, value] of Object.entries(response.data)) {
       console.log(key, value);

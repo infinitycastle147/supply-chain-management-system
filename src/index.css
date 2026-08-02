@@ -1,0 +1,418 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Display — Archivo: a signage grotesque with a width axis. Carries every
+   heading, brand mark, and large figure. */
+@import "@fontsource-variable/archivo/wdth.css";
+/* Body/UI — IBM Plex Sans: drawn for a machinery company, humanist enough
+   to read at 13px all day, with genuinely characterful numerals. */
+@import "@fontsource-variable/ibm-plex-sans";
+/* Data — IBM Plex Mono: IDs, tracking codes, timestamps, eyebrow labels. */
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ===========================================================================
+   DISPATCH — design tokens
+   ---------------------------------------------------------------------------
+   The console shows physical goods moving through space, so the palette is
+   borrowed from the places that job actually happens: dock ink, kraft paper,
+   shipping-line teal, and safety amber.
+
+   One rule governs the whole system: AMBER MEANS MOTION. It is the only
+   saturated color that ever appears, it is never used for a plain button or
+   a decoration, and so the eye goes straight to whatever is in transit or
+   needs a person. Everything else stays quiet on purpose.
+   ======================================================================== */
+
+:root {
+  --radius: 0.5rem;
+
+  /* --- Surfaces -----------------------------------------------------------
+     The page is warm paper; cards are pure white. That one step does the
+     elevation work, so panels read as raised without a pile of shadows. */
+  --background: oklch(0.972 0.005 85); /* #f5f3ef manifest paper */
+  --foreground: oklch(0.22 0.016 200); /* #14252a dock ink */
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+
+  /* Sunken wells — filters, toolbars, table headers. Recede below paper. */
+  --sunken: oklch(0.945 0.006 85);
+
+  /* --- Brand --------------------------------------------------------------
+     Harbor: the deep teal-ink of a bill of lading and shipping-line livery.
+     Structural and navigational — primary buttons, links, focus. */
+  --primary: oklch(0.45 0.075 208); /* #15606d */
+  --primary-foreground: oklch(0.985 0.004 85);
+
+  /* Hi-vis: forklift paint, dock striping, safety vests. Motion only. */
+  --accent-hivis: oklch(0.74 0.155 62); /* #e8850c */
+  --accent-hivis-fg: oklch(0.5 0.115 55);
+
+  --secondary: oklch(0.945 0.006 85);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.955 0.005 85);
+  --muted-foreground: oklch(0.51 0.013 220);
+  --accent: oklch(0.94 0.009 200);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.51 0.17 27);
+  --destructive-foreground: oklch(0.985 0.004 85);
+
+  --border: oklch(0.9 0.006 85);
+  --border-strong: oklch(0.84 0.008 85);
+  --input: oklch(0.88 0.007 85);
+  --ring: oklch(0.45 0.075 208);
+
+  /* --- Status ------------------------------------------------------------
+     Three roles per status, because one value can't do all three jobs:
+       ·  base  — saturated mark: rails, dots, chart series
+       ·  fg    — darkened for text, holds 4.5:1 on its own tint
+       ·  bg    — the tint itself
+     Mapped from the backend's raw strings in lib/status-colors.ts. */
+  --status-pending: oklch(0.6 0.02 235);
+  --status-pending-fg: oklch(0.44 0.02 235);
+  --status-pending-bg: oklch(0.955 0.004 235);
+
+  --status-in-transit: var(--accent-hivis);
+  --status-in-transit-fg: var(--accent-hivis-fg);
+  --status-in-transit-bg: oklch(0.96 0.04 75);
+
+  --status-delivered: oklch(0.62 0.13 158);
+  --status-delivered-fg: oklch(0.44 0.1 158);
+  --status-delivered-bg: oklch(0.955 0.03 160);
+
+  --status-cancelled: oklch(0.58 0.18 25);
+  --status-cancelled-fg: oklch(0.48 0.16 25);
+  --status-cancelled-bg: oklch(0.96 0.025 25);
+
+  /* --- Charts ------------------------------------------------------------
+     A categorical ramp, assigned in this fixed order and never cycled. These
+     are deliberately NOT the status colors: status is a reserved language
+     (a green bar must never imply "delivered"), and the two sets have
+     different jobs.
+
+     Stepped and verified with the palette validator in both modes — lightness
+     band, chroma floor, adjacent-pair CVD separation, normal-vision floor and
+     surface contrast all pass. The green/amber pair is the tight one for
+     protanopia, so they are held ~0.17 apart in lightness on purpose; don't
+     re-tune either without re-running the check. Amber sits just under 3:1 on
+     white, so charts using slot 2 carry axis or direct labels. */
+  /* Single-series charts use the brand teal directly, not slot 1. The
+     categorical chroma floor can't be met by a deep teal in sRGB, which is
+     why slot 1 sits bluer than the brand — but that floor exists so adjacent
+     *categories* stay apart, and a lone series has no neighbour to confuse.
+     (The skill's own scope note: those checks are for categorical palettes;
+     a lone series is judged on contrast, and this clears 3:1 comfortably.) */
+  --chart-primary: oklch(0.5 0.085 205);
+
+  --chart-1: oklch(0.58 0.113 232); /* #1685b1 */
+  --chart-2: oklch(0.72 0.155 64); /* #e68c1e */
+  --chart-3: oklch(0.55 0.15 152); /* #008942 */
+  --chart-4: oklch(0.5 0.15 292); /* #674eb0 */
+  --chart-5: oklch(0.58 0.17 25); /* #cb4644 */
+
+  /* --- Sidebar -----------------------------------------------------------
+     Dock ink, and deliberately NOT re-declared under .dark — the navigation
+     is the one fixed landmark in the app, so it stays put when the theme
+     flips. It's set darker than the dark-mode page background (L 0.17) so
+     the two never collapse into one flat black surface. */
+  --sidebar: oklch(0.145 0.015 205);
+  --sidebar-foreground: oklch(0.8 0.008 200);
+  --sidebar-primary: var(--accent-hivis);
+  --sidebar-primary-foreground: oklch(0.13 0.014 205);
+  --sidebar-accent: oklch(0.235 0.019 205);
+  --sidebar-accent-foreground: oklch(0.97 0.004 85);
+  --sidebar-border: oklch(0.26 0.018 205);
+  --sidebar-ring: var(--accent-hivis);
+
+  /* --- Elevation ---------------------------------------------------------
+     Warm-tinted and shallow. Shadows separate layers; they are not texture. */
+  --shadow-tile: 0 1px 2px -1px oklch(0.22 0.02 200 / 0.09);
+  --shadow-raised:
+    0 1px 2px -1px oklch(0.22 0.02 200 / 0.08), 0 8px 20px -12px oklch(0.22 0.02 200 / 0.16);
+  --shadow-overlay:
+    0 2px 4px -2px oklch(0.22 0.02 200 / 0.1), 0 16px 40px -16px oklch(0.22 0.02 200 / 0.28);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  --background: oklch(0.17 0.014 205);
+  --foreground: oklch(0.94 0.005 85);
+  --card: oklch(0.215 0.016 205);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.235 0.016 205);
+  --popover-foreground: var(--foreground);
+
+  --sunken: oklch(0.195 0.015 205);
+
+  /* Held toward blue rather than straight cyan — a lightened teal reads
+     mint on a dark surface, which loses the harbor-ink association. */
+  --primary: oklch(0.7 0.085 216);
+  --primary-foreground: oklch(0.15 0.015 205);
+
+  --accent-hivis: oklch(0.78 0.15 66);
+  --accent-hivis-fg: oklch(0.82 0.14 68);
+
+  --secondary: oklch(0.26 0.017 205);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.26 0.017 205);
+  --muted-foreground: oklch(0.71 0.012 210);
+  --accent: oklch(0.29 0.019 205);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.62 0.17 25);
+  --destructive-foreground: oklch(0.98 0.004 85);
+
+  --border: oklch(0.29 0.017 205);
+  --border-strong: oklch(0.37 0.019 205);
+  --input: oklch(0.33 0.018 205);
+  --ring: oklch(0.7 0.085 216);
+
+  --status-pending: oklch(0.66 0.02 235);
+  --status-pending-fg: oklch(0.76 0.02 235);
+  --status-pending-bg: oklch(0.28 0.012 235);
+
+  --status-in-transit: var(--accent-hivis);
+  --status-in-transit-fg: var(--accent-hivis-fg);
+  --status-in-transit-bg: oklch(0.3 0.055 66);
+
+  --status-delivered: oklch(0.7 0.13 158);
+  --status-delivered-fg: oklch(0.78 0.12 158);
+  --status-delivered-bg: oklch(0.29 0.05 160);
+
+  --status-cancelled: oklch(0.66 0.17 25);
+  --status-cancelled-fg: oklch(0.75 0.15 25);
+  --status-cancelled-bg: oklch(0.3 0.06 25);
+
+  --chart-primary: oklch(0.66 0.09 205);
+
+  /* Re-stepped for the dark surface, not flipped — see the light-mode note. */
+  --chart-1: oklch(0.62 0.12 232); /* #1b92c2 */
+  --chart-2: oklch(0.663 0.155 64); /* #d37a00 */
+  --chart-3: oklch(0.5 0.145 152); /* #007936 */
+  --chart-4: oklch(0.56 0.15 292); /* #7860c4 */
+  --chart-5: oklch(0.58 0.165 25); /* #c94845 */
+
+  --shadow-tile: 0 1px 2px -1px oklch(0 0 0 / 0.5);
+  --shadow-raised: 0 1px 2px -1px oklch(0 0 0 / 0.5), 0 8px 20px -12px oklch(0 0 0 / 0.7);
+  --shadow-overlay: 0 2px 4px -2px oklch(0 0 0 / 0.5), 0 16px 40px -16px oklch(0 0 0 / 0.85);
+
+  /* Note: the --sidebar-* tokens are intentionally NOT redeclared here. */
+}
+
+@theme inline {
+  --radius-xs: calc(var(--radius) - 4px);
+  --radius-sm: calc(var(--radius) - 3px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 3px);
+  --radius-2xl: calc(var(--radius) + 7px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 20px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-sunken: var(--sunken);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-hivis: var(--accent-hivis);
+  --color-hivis-fg: var(--accent-hivis-fg);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-primary: var(--chart-primary);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-fg: var(--status-pending-fg);
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-in-transit: var(--status-in-transit);
+  --color-status-in-transit-fg: var(--status-in-transit-fg);
+  --color-status-in-transit-bg: var(--status-in-transit-bg);
+  --color-status-delivered: var(--status-delivered);
+  --color-status-delivered-fg: var(--status-delivered-fg);
+  --color-status-delivered-bg: var(--status-delivered-bg);
+  --color-status-cancelled: var(--status-cancelled);
+  --color-status-cancelled-fg: var(--status-cancelled-fg);
+  --color-status-cancelled-bg: var(--status-cancelled-bg);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Archivo Variable", "IBM Plex Sans Variable", sans-serif;
+  --font-display: var(--font-heading);
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --shadow-tile: var(--shadow-tile);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-overlay: var(--shadow-overlay);
+
+  --ease-out: var(--ease-out);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    /* Plain lining figures everywhere; the numeric utility opts into
+       tabular where columns need to line up. */
+    font-feature-settings: "kern" 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Headings are Archivo, set tight. The width axis is dialed slightly
+     narrow so long labels ("Warehouse-to-warehouse orders") hold one line
+     in a table header or a page title. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+    font-stretch: 96%;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* One focus treatment for the whole app: a crisp 2px ring held off the
+     element, never a soft blur. Keyboard users get an unmistakable target. */
+  :focus-visible {
+    @apply outline-ring outline-2 outline-offset-2;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--accent-hivis) 30%, transparent);
+    color: var(--foreground);
+  }
+
+  /* Thin warm scrollbars — long manifests and tables scroll constantly, and
+     the default chrome bars are visually louder than the data. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ===========================================================================
+   Utilities
+   ======================================================================== */
+
+/* Mono, small, wide-tracked, uppercase — the label language of a shipping
+   manifest. Used for eyebrows, table headers, field labels, and metadata,
+   which is what keeps those from competing with real content. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* Figures that sit in a column: quantities, currency, IDs, counts. */
+@utility numeric {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Record identifiers and tracking codes. Slashed zero so O and 0 can never
+   be confused when someone reads an order ID off the screen out loud. */
+@utility code {
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 1;
+  font-size: 0.8125em;
+  letter-spacing: -0.01em;
+}
+
+/* THE SIGNATURE — the status rail.
+   A 3px colored edge carried on cards, table rows, and list items. On its
+   own it's a detail; across a full load board it means you can read the mix
+   of pending / in-transit / delivered work in a single scan, before reading
+   a single word. Every surface that can carry a status wears one. */
+@utility rail {
+  position: relative;
+  isolation: isolate;
+}
+
+@utility rail-edge {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  border-start-start-radius: inherit;
+  border-end-start-radius: inherit;
+}
+
+/* Hairline used to close a page header or separate a metadata strip.
+   Fades out to the right so it reads as a rule, not a border. */
+@utility hairline {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(
+    to right,
+    var(--border-strong),
+    var(--border) 45%,
+    transparent
+  );
+}
+
+/* The page content column. Ops screens are wide, but a table that runs to
+   2200px is unreadable — this caps the measure while letting tables scroll
+   inside their own container. */
+@utility content-column {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+}

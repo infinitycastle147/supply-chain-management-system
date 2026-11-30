@@ -19,6 +19,7 @@ public class JwtHelper {
     public static final long JWT_TOKEN_VALIDITY = 5 * 60 * 60;
 
     //    public static final long JWT_TOKEN_VALIDITY =  60;
+    // Signing key is read from the JWT_SECRET environment variable (never commit it).
     private final String secret = System.getenv("JWT_SECRET");
 
     //retrieve username from jwt token

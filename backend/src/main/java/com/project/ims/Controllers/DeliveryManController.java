@@ -1,0 +1,224 @@
+package com.project.ims.Controllers;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+// imports
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import com.project.ims.Models.DeliveryMan;
+import com.project.ims.Models.User;
+import com.project.ims.Requests.DeliveryMan.DeliveryManAddRequest;
+import com.project.ims.Requests.DeliveryMan.DeliveryManUpdateRequest;
+import com.project.ims.Responses.DeliveryManOutput;
+import com.project.ims.Services.DeliveryManService;
+import com.project.ims.Services.UserService;
+import com.project.ims.Utils.IdGenerator;
+import java.util.Map;
+@RestController
+@RequestMapping("/api")
+@CrossOrigin(origins = {"http://localhost:5173","https://REMOVED_PASSWORD-ims.vercel.app/","http://localhost:3000","http://localhost:3001","https://ims-frontend-eight.vercel.app/"}, allowedHeaders = "*", allowCredentials = "true")
+public class DeliveryManController {
+
+    private static final Logger logger = LoggerFactory.getLogger(DeliveryManController.class);
+
+    // necessary dependencies are injected here
+    @Autowired
+    private DeliveryManService deliveryManService;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private UserService userService;
+
+    // controllers
+
+    // get all deliverymans
+    @GetMapping("/deliveryman")
+    public List<DeliveryManOutput> getAllDeliveryMans() {
+
+        List<DeliveryManOutput> output = new ArrayList<>();
+        try{
+            List<DeliveryMan> deliveryMans = deliveryManService.getAllDeliveryMan();
+
+            // also get user details
+
+            for(int i=0;i<deliveryMans.size();i++)
+            {
+                User user = userService.getUserByUserId(deliveryMans.get(i).getId());
+                DeliveryManOutput deliveryManOutput = new DeliveryManOutput();
+                deliveryManOutput.setId(deliveryMans.get(i).getId());
+                deliveryManOutput.setName(user.getName());
+                deliveryManOutput.setEmail(user.getEmail());
+                deliveryManOutput.setPhone(user.getPhone());
+                deliveryManOutput.setWarehouseId(deliveryMans.get(i).getWarehouseId());
+                deliveryManOutput.setStatus(deliveryMans.get(i).getStatus());
+                output.add(deliveryManOutput);
+            }
+            return output;
+        }
+        catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            return null;
+        }
+        
+    }
+
+    // get deliveryman by id
+    @GetMapping("/deliveryman/{id}")
+    public DeliveryManOutput getDeliveryManById(@PathVariable("id") String id) {
+
+        try {
+            DeliveryMan deliveryMan = deliveryManService.getDeliveryManById(id);
+
+            // also get user details
+            User user = userService.getUserByUserId(deliveryMan.getId());
+            DeliveryManOutput deliveryManOutput = new DeliveryManOutput();
+            deliveryManOutput.setId(deliveryMan.getId());
+            deliveryManOutput.setName(user.getName());
+            deliveryManOutput.setEmail(user.getEmail());
+            deliveryManOutput.setPhone(user.getPhone());
+            deliveryManOutput.setWarehouseId(deliveryMan.getWarehouseId());
+            deliveryManOutput.setStatus(deliveryMan.getStatus());
+
+            return deliveryManOutput;
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            return null;
+        }
+
+    }
+
+    @PostMapping("/deliveryman")
+    public DeliveryMan addDeliveryMan(@RequestBody DeliveryManAddRequest data) {
+
+        String id = IdGenerator.generate("d");
+
+        DeliveryMan deliveryMan = new DeliveryMan();
+        deliveryMan.setId(id);
+        deliveryMan.setWarehouseId(data.getWarehouseId());
+        deliveryMan.setStatus("available");
+
+        try{
+            // creating user
+            createUser(data.getName() , data.getEmail() , data.getPassword() , "deliveryman" , data.getPhone() , id);
+        }
+        catch(Exception e)
+        {
+            logger.error(e.getMessage(), e);
+            return null;
+        }
+
+        try{
+            deliveryManService.addDeliveryMan(deliveryMan);
+        }
+        catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return deliveryMan;
+    }
+
+    @PostMapping("/deliveryman/{id}")
+    public DeliveryMan updateDeliveryMan(@PathVariable("id") String id, @RequestBody DeliveryManUpdateRequest data) {
+
+        DeliveryMan deliveryMan = deliveryManService.getDeliveryManById(id);
+        deliveryMan.setWarehouseId(data.getWarehouseId());
+        deliveryMan.setStatus(data.getStatus());
+       
+        try{
+            // updating user
+            updateUser(data.getName() , data.getEmail() , "deliveryman" , data.getPhone() , id);
+        }
+        catch(Exception e)
+        {
+            logger.error(e.getMessage(), e);
+            return null;
+        }
+
+        try {
+            deliveryManService.updateDeliveryMan(deliveryMan);
+        }
+        catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return deliveryMan;
+    }
+    
+    @DeleteMapping("/deliveryman/{id}")
+    public void deleteDeliveryMan(@PathVariable("id") String id) {
+
+        User user = userService.getUserByUserId(id);
+        try{
+            // deleting user
+            deleteUser(user.getUserId());
+        }
+        catch(Exception e)
+        {
+            logger.error(e.getMessage(), e);
+            return;
+        }
+
+        try{
+            deliveryManService.deleteDeliveryMan(id);
+        }
+        catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+    }
+    //custom
+
+    @GetMapping("/deliveryman/profile/{id}")
+    public Map<String,Object> getDeliveryManProfileById(@PathVariable("id") String id) {
+        
+       logger.debug(id);
+        try{
+           Map<String, Object> profile = deliveryManService.getDeliveryManProfile(id);
+            return profile;
+        }
+        catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            return null;
+        }
+
+    }
+    
+
+    public void createUser(String name, String email, String password, String role, String phone, String userId) {
+        User user = new User();
+        user.setName(name);
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(password));
+        user.setPhone(phone);
+        user.setRole(role);
+        user.setUserId(userId);
+        userService.addUser(user);
+    }
+    
+    public void updateUser(String name, String email, String role, String phone, String userId) {
+        logger.debug(userId);
+        User user = userService.getUserByUserId(userId);
+        user.setName(name);
+        user.setEmail(email);
+        user.setPhone(phone);
+        user.setRole(role);
+        user.setUserId(userId);
+        userService.updateUser(user);
+    }
+
+    public void deleteUser(String userId) {
+        userService.deleteUserByUserId(userId);
+    }
+}

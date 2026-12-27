@@ -6,6 +6,7 @@ import {
   Warehouse,
   ClipboardList,
   Truck,
+  ArrowLeftRight,
   RotateCcw,
   CheckCircle2,
   XCircle,
@@ -31,6 +32,7 @@ export const NAV_CONFIG: Record<Role, NavItem[]> = {
   ],
   wmanager: [
     { label: "Home", to: "/wmanager", icon: LayoutDashboard },
+    { label: "Transfers", to: "/wmanager/transfers", icon: ArrowLeftRight },
     { label: "Pending", to: "/wmanager/pending", icon: ClipboardList },
     { label: "In transit", to: "/wmanager/in-transit", icon: Truck },
     { label: "Completed", to: "/wmanager/completed", icon: CheckCircle2 },

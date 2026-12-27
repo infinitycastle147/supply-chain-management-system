@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { RecordView } from "@/components/patterns/record-view/record-view";
 import { ConfirmDialog } from "@/components/patterns/confirm-dialog";
 import { peopleConfig, getPersonApi, type PeopleRole } from "@/features/admin/people/role-config";
+import { PersonOrderHistory } from "@/features/admin/people/PersonOrderHistory";
 import { queryKeys } from "@/lib/query/keys";
 import type { ApiError } from "@/lib/api/client";
 
@@ -62,6 +63,10 @@ export function PersonDetail() {
           </>
         }
       />
+
+      {!isLoading && !isError && id ? (
+        <PersonOrderHistory role={role ?? "admin"} id={id} data={data as Record<string, unknown> | undefined} />
+      ) : null}
 
       <ConfirmDialog
         open={confirmOpen}

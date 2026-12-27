@@ -19,3 +19,15 @@ export interface LoginResponse {
   role: Role;
   success: boolean;
 }
+
+export type SelfRegisterRole = "customer" | "supplier";
+
+export interface RegisterRequest {
+  name: string;
+  email: string;
+  password: string;
+  phone: string;
+  role: SelfRegisterRole;
+  address: string;
+  pincode: string;
+}

@@ -17,13 +17,19 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import com.project.ims.Models.Customer;
 import com.project.ims.Models.JwtRequest;
 import com.project.ims.Models.JwtResponse;
+import com.project.ims.Models.Supplier;
 import com.project.ims.Models.User;
 import com.project.ims.Repo.UserRepo;
+import com.project.ims.Requests.Auth.SelfRegisterRequest;
 import com.project.ims.Requests.ChangePassword;
 import com.project.ims.Security.JwtHelper;
 import com.project.ims.Services.CustomUserDetailService;
+import com.project.ims.Services.CustomerService;
+import com.project.ims.Services.SupplierService;
+import com.project.ims.Utils.IdGenerator;
 
 import org.slf4j.Logger;
 
@@ -44,6 +50,11 @@ public class AuthController {
     @Autowired
     private UserRepo userRepo;
 
+    @Autowired
+    private CustomerService customerService;
+
+    @Autowired
+    private SupplierService supplierService;
 
     @Autowired
     private JwtHelper helper;
@@ -92,26 +103,53 @@ public class AuthController {
         return "Credentials Invalid !!";
     }
 
+    // Public self-registration, limited to "customer" and "supplier" — the
+    // other roles (admin/wmanager/deliveryman) are provisioned by an admin
+    // via the authenticated /api/* people endpoints, not self-service.
     @PostMapping("/register")
-    public User createUser(@RequestBody User user) {
+    public ResponseEntity<?> register(@RequestBody SelfRegisterRequest data) {
 
-        logger.info("Register request for user: {}", user.getUserId());
+        logger.info("Self-registration request for email: {}", data.getEmail());
+
+        if (!"customer".equals(data.getRole()) && !"supplier".equals(data.getRole())) {
+            return new ResponseEntity<>("Self-registration is only available for customer and supplier accounts", HttpStatus.BAD_REQUEST);
+        }
+
+        if (userRepo.findByEmail(data.getEmail()) != null) {
+            return new ResponseEntity<>("An account with this email already exists", HttpStatus.CONFLICT);
+        }
+
+        String id = IdGenerator.generate("customer".equals(data.getRole()) ? "c" : "s");
 
         User newUser = new User();
-        newUser.setUserId(user.getUserId());
-        newUser.setName(user.getName());
-        newUser.setEmail(user.getEmail());
-        newUser.setPassword(passwordEncoder.encode(user.getPassword()));
-        newUser.setRole(user.getRole());
-        newUser.setPhone(user.getPhone());
+        newUser.setUserId(id);
+        newUser.setName(data.getName());
+        newUser.setEmail(data.getEmail());
+        newUser.setPassword(passwordEncoder.encode(data.getPassword()));
+        newUser.setRole(data.getRole());
+        newUser.setPhone(data.getPhone());
 
         try {
             userRepo.save(newUser);
 
-            return newUser;
+            if ("customer".equals(data.getRole())) {
+                Customer customer = new Customer();
+                customer.setId(id);
+                customer.setAddress(data.getAddress());
+                customer.setPincode(data.getPincode());
+                customerService.addCustomer(customer);
+            } else {
+                Supplier supplier = new Supplier();
+                supplier.setId(id);
+                supplier.setAddress(data.getAddress());
+                supplier.setPincode(data.getPincode());
+                supplierService.addSupplier(supplier);
+            }
+
+            return new ResponseEntity<>(newUser, HttpStatus.CREATED);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
-            return null;
+            return new ResponseEntity<>("Registration failed", HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 

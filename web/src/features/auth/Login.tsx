@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -160,6 +160,13 @@ export function Login() {
               {submitting ? "Signing in…" : "Sign in"}
             </Button>
           </form>
+
+          <p className="mt-6 text-center text-[0.8125rem] text-muted-foreground">
+            New here?{" "}
+            <Link to="/register" className="font-medium text-foreground underline underline-offset-4">
+              Create a customer or supplier account
+            </Link>
+          </p>
         </div>
       </main>
     </div>

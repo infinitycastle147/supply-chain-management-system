@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppShell } from "@/app-shell/AppShell";
 import { RequireRole } from "@/routes/guards";
 import { Login } from "@/features/auth/Login";
+import { Register } from "@/features/auth/Register";
 import { NotFound } from "@/features/shared/NotFound";
 import { Forbidden } from "@/features/shared/Forbidden";
 import { AdminDashboard } from "@/features/admin/dashboard/AdminDashboard";
@@ -17,6 +18,7 @@ import { OrderList } from "@/features/admin/orders/OrderList";
 import { OrderDetail } from "@/features/admin/orders/OrderDetail";
 import { WManagerHome } from "@/features/wmanager/WManagerHome";
 import { WManagerOrders } from "@/features/wmanager/WManagerOrders";
+import { WManagerTransfers } from "@/features/wmanager/WManagerTransfers";
 import { SupplierHome } from "@/features/supplier/SupplierHome";
 import { SupplierOrders } from "@/features/supplier/SupplierOrders";
 import { DeliverymanDashboard } from "@/features/deliveryman/DeliverymanDashboard";
@@ -42,6 +44,7 @@ function RootRedirect() {
 export const router = createBrowserRouter([
   { path: "/", element: <RootRedirect /> },
   { path: "/login", element: <Login /> },
+  { path: "/register", element: <Register /> },
   { path: "/forbidden", element: <Forbidden /> },
   {
     path: "/admin",
@@ -77,6 +80,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <WManagerHome /> },
+      { path: "transfers", element: <WManagerTransfers /> },
       { path: "pending", element: <WManagerOrders category="pending" /> },
       { path: "in-transit", element: <WManagerOrders category="in-transit" /> },
       { path: "completed", element: <WManagerOrders category="delivered" /> },

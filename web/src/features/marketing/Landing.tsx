@@ -1,57 +1,39 @@
 import { Link } from "react-router-dom";
-import {
-  Boxes,
-  ClipboardList,
-  RotateCcw,
-  ShieldCheck,
-  ShoppingCart,
-  Truck,
-  Warehouse as WarehouseIcon,
-} from "lucide-react";
+import { ChevronDown, RotateCcw, ShieldCheck, Warehouse as WarehouseIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/patterns/status-badge";
 import { DispatchMark } from "@/app-shell/DispatchMark";
-import { RouteNetworkDiagram } from "@/features/marketing/components/RouteNetworkDiagram";
+import { RevenueChart } from "@/features/admin/dashboard/RevenueChart";
+import { AccessPreview } from "@/features/marketing/components/AccessPreview";
+import { ProblemDiagram } from "@/features/marketing/components/ProblemDiagram";
+import { RoleConsole } from "@/features/marketing/components/RoleConsole";
+import { StatusFlow } from "@/features/marketing/components/StatusFlow";
+import { TruckJourneyHero } from "@/features/marketing/components/TruckJourneyHero";
 
-const ROLES = [
+const ILLUSTRATIVE_REVENUE = [
+  { month: "Jul", revenue: 38000 },
+  { month: "Aug", revenue: 62000 },
+  { month: "Sep", revenue: 45000 },
+  { month: "Oct", revenue: 80000 },
+  { month: "Nov", revenue: 54000 },
+  { month: "Dec", revenue: 70000 },
+];
+
+const FLOWS = [
   {
-    icon: ClipboardList,
-    name: "Admin",
+    icon: RotateCcw,
+    name: "Returns, both directions",
     copy:
-      "Oversees every account, product, and warehouse on the network — and the one dashboard that rolls revenue, order volume, and demand up across all of it.",
+      "A customer can request a return on a delivered order; a warehouse can return stock to a supplier. Both follow the same four-stage status everything else does.",
+    flow: ["delivered", "returned"],
   },
   {
     icon: WarehouseIcon,
-    name: "Warehouse Manager",
+    name: "Warehouse-to-warehouse transfers",
     copy:
-      "Watches one warehouse's stock levels, requests restocks from suppliers before they run out, and moves inventory to other warehouses when it's needed elsewhere.",
-  },
-  {
-    icon: Boxes,
-    name: "Supplier",
-    copy:
-      "Sees incoming stock requests and returns as they arrive, and approves or rejects each one — no phone calls, no separate spreadsheet to reconcile.",
-  },
-  {
-    icon: Truck,
-    name: "Delivery Man",
-    copy:
-      "Picks up open jobs — customer orders, warehouse transfers, supplier pickups — toggles availability, and works through pending, completed, and returned deliveries.",
-  },
-  {
-    icon: ShoppingCart,
-    name: "Customer",
-    copy:
-      "Browses the catalog, places an order, and can track, cancel, or request a return on it — all from the same account, start to finish.",
+      "When one warehouse is overstocked and another's running low, a warehouse manager can request a transfer — picked up and delivered the same way a customer order is.",
+    flow: ["pending", "shipped"],
   },
 ];
-
-const LIFECYCLE = [
-  { status: "pending", label: "Placed" },
-  { status: "approved", label: "Approved" },
-  { status: "shipped", label: "In transit" },
-  { status: "delivered", label: "Delivered" },
-] as const;
 
 export function Landing() {
   return (
@@ -67,47 +49,25 @@ export function Landing() {
         </Button>
       </header>
 
-      {/* --- 1. Hero ------------------------------------------------------ */}
-      <section className="grid gap-10 px-5 py-10 sm:px-10 lg:grid-cols-2 lg:items-center lg:py-16 xl:px-16">
-        <div className="max-w-xl">
-          <h1 className="font-heading text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.03em] text-foreground sm:text-[2.75rem] sm:leading-[1.05] lg:text-[3rem]">
-            One console for the whole supply chain.
-          </h1>
-          <p className="mt-5 max-w-md text-[0.9375rem] leading-relaxed text-muted-foreground">
-            Admins, warehouse managers, suppliers, delivery drivers and
-            customers each get the one screen built for their job — instead of
-            a spreadsheet, a phone call, and a different login for everyone.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button asChild size="lg" className="w-full sm:w-auto">
-              <Link to="/register">Create an account</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
-              <Link to="/login">Sign in</Link>
-            </Button>
-          </div>
-          <p className="field-label mt-5 text-muted-foreground">
-            Five roles. One login. Four-stage tracking on every order.
-          </p>
-        </div>
-        <div className="flex min-h-[20rem] items-center rounded-xl border border-sidebar-border/70 bg-sidebar p-6 sm:p-8">
-          <RouteNetworkDiagram className="h-auto w-full" />
-        </div>
-      </section>
+      {/* --- 1. Hero: scroll-driven 3D order journey ------------------------ */}
+      <TruckJourneyHero />
 
       {/* --- 2. The problem ------------------------------------------------ */}
       <section className="border-t border-border px-5 py-14 sm:px-10 xl:px-16">
-        <div className="max-w-2xl">
-          <h2 className="font-heading text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
-            Right now, that order is in five different places.
-          </h2>
-          <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted-foreground">
-            A customer order touches a warehouse, a delivery driver, and
-            whoever restocks it from a supplier — usually tracked across a
-            phone call, a spreadsheet, and whatever the driver remembers. One
-            login, one account per person, one shared view of the same order:
-            everyone sees the same status, at the same time.
-          </p>
+        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12">
+          <div className="max-w-2xl">
+            <h2 className="font-heading text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
+              Right now, that order is in five different places.
+            </h2>
+            <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted-foreground">
+              A customer order touches a warehouse, a delivery driver, and
+              whoever restocks it from a supplier — usually tracked across a
+              phone call, a spreadsheet, and whatever the driver remembers. One
+              login, one account per person, one shared view of the same order:
+              everyone sees the same status, at the same time.
+            </p>
+          </div>
+          <ProblemDiagram />
         </div>
       </section>
 
@@ -116,46 +76,13 @@ export function Landing() {
         <h2 className="font-heading max-w-md text-2xl font-semibold tracking-[-0.02em] text-sidebar-accent-foreground sm:max-w-xl sm:text-[1.75rem]">
           One app. Five roles, each with its own console.
         </h2>
-        <ul className="mt-8 divide-y divide-sidebar-border/70 border-t border-sidebar-border/70">
-          {ROLES.map(({ icon: Icon, name, copy }) => (
-            <li key={name} className="flex items-start gap-4 py-5 sm:items-center">
-              <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-sidebar-accent-foreground sm:mt-0" />
-              <div className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:items-baseline sm:gap-6">
-                <p className="font-heading text-[0.9375rem] font-semibold text-sidebar-accent-foreground">
-                  {name}
-                </p>
-                <p className="max-w-lg text-[0.8125rem] leading-relaxed text-sidebar-foreground/70">
-                  {copy}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* --- 4. Order lifecycle --------------------------------------------- */}
-      <section className="border-t border-border px-5 py-14 sm:px-10 xl:px-16">
-        <h2 className="font-heading max-w-xl text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
-          Every order moves through the same four stops.
-        </h2>
-        <p className="mt-4 max-w-lg text-[0.8125rem] leading-relaxed text-muted-foreground">
-          A customer order, a warehouse-to-warehouse transfer, and a supplier
-          restock all carry the same four-stage status — so a cancelled or
-          rejected order is just as visible as one still moving.
+        <p className="mt-3 max-w-xl text-[0.8125rem] leading-relaxed text-sidebar-foreground/70">
+          Pick a role to see the actual screen it gets — not a description of one.
         </p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-4 overflow-x-auto">
-          {LIFECYCLE.map((step, i) => (
-            <div key={step.status} className="flex items-center gap-2">
-              <StatusBadge status={step.status} />
-              {i < LIFECYCLE.length - 1 ? (
-                <span aria-hidden className="h-px w-8 bg-border-strong sm:w-14" />
-              ) : null}
-            </div>
-          ))}
-        </div>
+        <RoleConsole />
       </section>
 
-      {/* --- 5. Analytics / visibility --------------------------------------- */}
+      {/* --- 4. Analytics / visibility --------------------------------------- */}
       <section className="border-t border-border px-5 py-14 sm:px-10 xl:px-16">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <div>
@@ -169,70 +96,70 @@ export function Landing() {
               surfaced in one place.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-card p-5 shadow-tile">
-            <p className="field-label text-muted-foreground">Illustrative — not live data</p>
-            <div className="mt-3 flex items-end gap-2">
-              {[38, 62, 45, 80, 54, 70].map((h, i) => (
-                <div key={i} className="flex-1 rounded-t-sm bg-chart-primary/70" style={{ height: `${h}px` }} />
-              ))}
-            </div>
+          <div>
+            <p className="field-label mb-2 text-muted-foreground">Illustrative — not live data</p>
+            <RevenueChart
+              title="Revenue"
+              data={ILLUSTRATIVE_REVENUE}
+              xKey="month"
+              yKey="revenue"
+              headline={{ value: "₹3.49L" }}
+            />
           </div>
         </div>
       </section>
 
-      {/* --- 6. Returns & transfers ------------------------------------------- */}
+      {/* --- 5. Returns & transfers ------------------------------------------- */}
       <section className="border-t border-border px-5 py-14 sm:px-10 xl:px-16">
         <h2 className="font-heading max-w-xl text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
           Returns and transfers are built in, not bolted on.
         </h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-border bg-card p-5 shadow-tile">
-            <RotateCcw aria-hidden className="size-5 text-muted-foreground" />
-            <p className="font-heading mt-3 text-[0.9375rem] font-semibold text-foreground">
-              Returns, both directions
-            </p>
-            <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-muted-foreground">
-              A customer can request a return on a delivered order; a
-              warehouse can return stock to a supplier. Both follow the same
-              four-stage status everything else does.
-            </p>
-          </div>
-          <div className="rounded-lg border border-border bg-card p-5 shadow-tile">
-            <WarehouseIcon aria-hidden className="size-5 text-muted-foreground" />
-            <p className="font-heading mt-3 text-[0.9375rem] font-semibold text-foreground">
-              Warehouse-to-warehouse transfers
-            </p>
-            <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-muted-foreground">
-              When one warehouse is overstocked and another's running low, a
-              warehouse manager can request a transfer — picked up and
-              delivered the same way a customer order is.
-            </p>
-          </div>
-        </div>
+        <ul className="mt-8 divide-y divide-border border-t border-border">
+          {FLOWS.map(({ icon: Icon, name, copy, flow }, i) => (
+            <li key={name}>
+              <details className="group" open={i === 0}>
+                <summary className="flex cursor-pointer list-none items-center gap-4 py-5 [&::-webkit-details-marker]:hidden">
+                  <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+                  <span className="font-heading flex-1 text-[0.9375rem] font-semibold text-foreground">{name}</span>
+                  <StatusFlow statuses={flow} />
+                  <ChevronDown
+                    aria-hidden
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <p className="max-w-lg pb-5 pl-9 text-[0.8125rem] leading-relaxed text-muted-foreground">{copy}</p>
+              </details>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* --- 7. Security / access ------------------------------------------- */}
+      {/* --- 6. Security / access ------------------------------------------- */}
       <section className="border-t border-border px-5 py-14 sm:px-10 xl:px-16">
-        <div className="flex max-w-2xl flex-col gap-3 sm:flex-row sm:gap-4">
-          <ShieldCheck aria-hidden className="size-6 shrink-0 text-muted-foreground sm:mt-1" />
-          <div>
-            <h2 className="font-heading text-[1.375rem] font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
-              Your role decides what you see — automatically.
-            </h2>
-            <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted-foreground">
-              Sign-in is a single form with no role to pick — the account
-              itself already knows whether it's an admin, a warehouse
-              manager, a supplier, a delivery driver, or a customer, and
-              every screen that isn't yours is simply not reachable.
-            </p>
+        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+          <div className="flex max-w-2xl flex-col gap-3 sm:flex-row sm:gap-4">
+            <ShieldCheck aria-hidden className="size-6 shrink-0 text-muted-foreground sm:mt-1" />
+            <div>
+              <h2 className="font-heading text-[1.375rem] font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
+                Your role decides what you see — automatically.
+              </h2>
+              <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted-foreground">
+                Sign-in is a single form with no role to pick — the account
+                itself already knows whether it's an admin, a warehouse
+                manager, a supplier, a delivery driver, or a customer, and
+                every screen that isn't yours is simply not reachable.
+              </p>
+            </div>
           </div>
+          <AccessPreview />
         </div>
       </section>
 
-      {/* --- 8. Closing CTA --------------------------------------------- */}
+      {/* --- 7. Closing CTA --------------------------------------------- */}
       <section className="border-t border-border bg-sidebar px-5 py-16 text-center text-sidebar-foreground sm:px-10 xl:px-16">
-        <h2 className="font-heading text-2xl font-semibold tracking-[-0.02em] text-sidebar-accent-foreground sm:text-[1.75rem]">
+        <h2 className="font-heading flex items-center justify-center gap-3 text-2xl font-semibold tracking-[-0.02em] text-sidebar-accent-foreground sm:text-[1.75rem]">
           Set up your console.
+          <DispatchMark className="size-7 text-sidebar-accent-foreground" />
         </h2>
         <p className="mx-auto mt-3 max-w-sm text-[0.9375rem] leading-relaxed text-sidebar-foreground/70">
           Create a customer or supplier account, or sign in if your

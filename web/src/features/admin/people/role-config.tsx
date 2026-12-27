@@ -24,6 +24,8 @@ export interface PersonFieldDef {
   name: string;
   label: string;
   type?: "text" | "email" | "password" | "tel";
+  /** When present, renders a Select of these values instead of a free-text Input. */
+  options?: { value: string; label: string }[];
 }
 
 const nameColumn = <T extends { id: string; name: string }>(role: Role): ColumnDef<T> => ({
@@ -163,7 +165,14 @@ export const peopleConfig = {
       { name: "email", label: "Email", type: "email" },
       { name: "phone", label: "Phone", type: "tel" },
       { name: "warehouseId", label: "Warehouse Id" },
-      { name: "status", label: "Status" },
+      {
+        name: "status",
+        label: "Status",
+        options: [
+          { value: "available", label: "Available" },
+          { value: "unavailable", label: "Unavailable" },
+        ],
+      },
     ] as PersonFieldDef[],
     addSchema: deliverymanAddSchema,
     updateSchema: deliverymanUpdateSchema,

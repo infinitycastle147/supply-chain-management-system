@@ -112,6 +112,7 @@ export type OrderType = keyof typeof orderConfig;
 export interface OrderApi {
   list: () => Promise<Record<string, unknown>[]>;
   get: (id: string) => Promise<Record<string, unknown>>;
+  setStatus: (id: string, status: string) => Promise<unknown>;
 }
 
 export function getOrderApi(type: OrderType): OrderApi {

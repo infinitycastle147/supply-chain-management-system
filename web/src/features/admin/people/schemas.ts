@@ -24,5 +24,5 @@ export const deliverymanUpdateSchema = z.object({
   email,
   phone,
   warehouseId: z.string().min(1, "Warehouse id is required"),
-  status: z.string().min(1, "Status is required"),
+  status: z.enum(["available", "unavailable"], { error: "Select a status" }),
 });

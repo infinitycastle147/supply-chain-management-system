@@ -157,7 +157,7 @@ export function Cart() {
           </CardHeader>
           <CardContent className="space-y-4 pt-4">
             <div className="flex items-baseline justify-between">
-              <span className="eyebrow">Total</span>
+              <span className="field-label text-muted-foreground">Total</span>
               <span className="numeric font-heading text-2xl font-semibold">₹{total.toFixed(2)}</span>
             </div>
 

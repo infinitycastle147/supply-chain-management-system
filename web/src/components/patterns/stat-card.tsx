@@ -40,7 +40,7 @@ export function StatCard({
     <Card size="sm" rail={rail} className={cn("gap-0", className)}>
       <div className="flex items-center gap-1.5 px-(--card-spacing)">
         {Icon ? <Icon aria-hidden className="size-3.5 text-muted-foreground" /> : null}
-        <p className="eyebrow">{label}</p>
+        <p className="field-label text-muted-foreground">{label}</p>
       </div>
 
       <div className="mt-3 px-(--card-spacing)">

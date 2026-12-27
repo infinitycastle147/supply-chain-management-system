@@ -87,10 +87,10 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   return (
     <th
       data-slot="table-head"
-      // Column headings use the manifest label language — small mono caps —
-      // which lets them sit quietly above data set in the body face.
+      // Column headings are quiet body text, a notch lighter than the data
+      // rows beneath them — not a separate manifest alphabet.
       className={cn(
-        "eyebrow h-9 px-3 text-left align-middle whitespace-nowrap",
+        "field-label h-9 px-3 text-left align-middle whitespace-nowrap",
         "[&:has([role=checkbox])]:pr-0",
         className
       )}

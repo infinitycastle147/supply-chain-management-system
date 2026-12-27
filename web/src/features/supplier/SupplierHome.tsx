@@ -1,7 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardList, Truck, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/patterns/page-header";
-import { StatCard } from "@/components/patterns/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { OrderTypeTabs } from "@/components/patterns/order-workflow/order-type-tabs";
 import { OrderStatusActions } from "@/components/patterns/order-workflow/order-status-actions";
@@ -30,22 +28,23 @@ export function SupplierHome() {
   const all = [...(supplyOrders ?? []), ...(returns ?? [])];
   const countOf = (category: "pending" | "in-transit" | "delivered") =>
     all.filter((o) => categoryOf(o.status) === category).length;
+  const pendingSupply = (supplyOrders ?? []).filter((o) => categoryOf(o.status) === "pending").length;
+  const pendingReturns = (returns ?? []).filter((o) => categoryOf(o.status) === "pending").length;
+  const isLoading = loadingSupply || loadingReturns;
 
   return (
     <div>
       <PageHeader
         eyebrow="Supplier"
         title="Home"
-        description="Requests from warehouse managers, and where each order stands."
+        description={
+          isLoading
+            ? "Requests from warehouse managers, and where each order stands."
+            : `${countOf("in-transit")} in transit, ${countOf("delivered")} completed — across every request.`
+        }
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Pending" value={countOf("pending")} icon={ClipboardList} isLoading={loadingSupply || loadingReturns} />
-        <StatCard label="In transit" value={countOf("in-transit")} icon={Truck} isLoading={loadingSupply || loadingReturns} />
-        <StatCard label="Completed" value={countOf("delivered")} icon={CheckCircle2} isLoading={loadingSupply || loadingReturns} />
-      </div>
-
-      <Card className="mt-4">
+      <Card>
         <CardHeader className="border-b pb-4">
           <CardTitle>Incoming requests</CardTitle>
         </CardHeader>
@@ -54,7 +53,7 @@ export function SupplierHome() {
             tabs={[
               {
                 value: "supply",
-                label: "Supply orders",
+                label: pendingSupply > 0 ? `Supply orders (${pendingSupply} pending)` : "Supply orders",
                 content: (
                   <StatusOrderPage
                     hideHeader
@@ -85,7 +84,7 @@ export function SupplierHome() {
               },
               {
                 value: "returns",
-                label: "Returns",
+                label: pendingReturns > 0 ? `Returns (${pendingReturns} pending)` : "Returns",
                 content: (
                   <StatusOrderPage
                     hideHeader

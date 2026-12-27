@@ -19,9 +19,9 @@ export function DataTableColumnHeader<TData, TValue>({
 
   const sorted = column.getIsSorted();
 
-  // Deliberately not a <Button> — the cell already wears the eyebrow style,
-  // and a button primitive would reset the font back to the body face and
-  // break the table header's label language.
+  // Deliberately not a <Button> — the cell already wears the field-label
+  // style, and a button primitive would reset the font back to the default
+  // body face and break the table header's label language.
   return (
     <button
       type="button"

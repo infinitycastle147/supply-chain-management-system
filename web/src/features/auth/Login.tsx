@@ -7,9 +7,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { StatusBadge } from "@/components/patterns/status-badge";
 import { authApi } from "@/lib/api/auth.api";
 import { useAuthStore } from "@/lib/auth/auth-store";
 import { DispatchMark } from "@/app-shell/DispatchMark";
+import { statusRail } from "@/lib/status-colors";
 import type { ApiError } from "@/lib/api/client";
 
 const loginSchema = z.object({
@@ -25,11 +27,11 @@ type LoginValues = z.infer<typeof loginSchema>;
  * idea is on screen before anyone signs in. It's decorative, not live data.
  */
 const BOARD_ROWS = [
-  { code: "IN-2841", route: "Pune → Nashik", state: "In transit", rail: "bg-status-in-transit" },
-  { code: "IN-2839", route: "Warehouse 3 → Aurangabad", state: "Delivered", rail: "bg-status-delivered" },
-  { code: "SO-1180", route: "Supplier restock", state: "Pending", rail: "bg-status-pending" },
-  { code: "IN-2836", route: "Mumbai → Thane", state: "Delivered", rail: "bg-status-delivered" },
-  { code: "W2W-412", route: "Warehouse 1 → Warehouse 4", state: "In transit", rail: "bg-status-in-transit" },
+  { code: "IN-2841", route: "Pune → Nashik", status: "shipped" },
+  { code: "IN-2839", route: "Warehouse 3 → Aurangabad", status: "delivered" },
+  { code: "SO-1180", route: "Supplier restock", status: "pending" },
+  { code: "IN-2836", route: "Mumbai → Thane", status: "delivered" },
+  { code: "W2W-412", route: "Warehouse 1 → Warehouse 4", status: "shipped" },
 ];
 
 // Single login page, no manual role dropdown (the old ims_frontend made
@@ -95,16 +97,14 @@ export function Login() {
                 key={row.code}
                 className="rail flex items-center gap-3 bg-sidebar-accent/40 py-2.5 pr-3 pl-4"
               >
-                <span aria-hidden className={`rail-edge ${row.rail}`} />
+                <span aria-hidden className={`rail-edge ${statusRail(row.status)}`} />
                 <span className="code w-[4.5rem] shrink-0 text-sidebar-accent-foreground">
                   {row.code}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[0.8125rem] text-sidebar-foreground/70">
                   {row.route}
                 </span>
-                <span className="eyebrow shrink-0 text-[0.625rem] text-sidebar-foreground/55">
-                  {row.state}
-                </span>
+                <StatusBadge status={row.status} className="shrink-0 bg-transparent" />
               </li>
             ))}
           </ul>

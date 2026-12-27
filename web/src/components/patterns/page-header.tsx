@@ -5,7 +5,7 @@ interface PageHeaderProps {
   title: string;
   description?: string;
   /**
-   * Small mono label above the title. Should carry something true about the
+   * Small quiet label above the title. Should carry something true about the
    * page — the section it belongs to, or the record's ID on a detail view —
    * not a decorative kicker.
    */
@@ -15,9 +15,9 @@ interface PageHeaderProps {
 }
 
 /**
- * The manifest header: mono eyebrow, condensed display title, and a hairline
- * that closes the block. Every page opens this way, so a screen announces
- * where you are the same way a waybill does — code first, then the name.
+ * The page header: a quiet section label, the title, and a hairline that
+ * closes the block. Every page opens this way, so a screen announces where
+ * you are consistently across the app.
  */
 export function PageHeader({
   title,

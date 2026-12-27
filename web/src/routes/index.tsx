@@ -30,6 +30,7 @@ import { Cart } from "@/features/customer/Cart";
 import { MyOrders } from "@/features/customer/MyOrders";
 import { Returns } from "@/features/customer/Returns";
 import { ProfilePage } from "@/features/shared/profile/ProfilePage";
+import { Landing } from "@/features/marketing/Landing";
 import { useAuthStore } from "@/lib/auth/auth-store";
 import { isTokenExpired } from "@/lib/auth/token";
 
@@ -38,7 +39,7 @@ function RootRedirect() {
   if (session && !isTokenExpired(session.token)) {
     return <Navigate to={`/${session.role}`} replace />;
   }
-  return <Navigate to="/login" replace />;
+  return <Landing />;
 }
 
 export const router = createBrowserRouter([

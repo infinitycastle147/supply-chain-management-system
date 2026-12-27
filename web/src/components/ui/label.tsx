@@ -11,10 +11,9 @@ function Label({
     <LabelPrimitive.Root
       data-slot="label"
       className={cn(
-        // Field labels speak the manifest's label language (mono, tracked,
-        // uppercase) so they read as chrome and never compete with the value
-        // the user actually typed.
-        "eyebrow flex items-center gap-2 text-foreground/70 select-none",
+        // Field labels are quiet body text next to the value they name —
+        // never a different alphabet from the value the user actually typed.
+        "field-label flex items-center gap-2 text-muted-foreground select-none",
         "group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
         className
       )}

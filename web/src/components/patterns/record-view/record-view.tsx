@@ -83,7 +83,7 @@ export function RecordView<T extends object>({
                 key={row.key}
                 className="grid grid-cols-[minmax(7rem,32%)_1fr] items-baseline gap-4 px-(--card-spacing) py-2.5"
               >
-                <dt className="eyebrow">{row.label}</dt>
+                <dt className="field-label text-muted-foreground">{row.label}</dt>
                 <dd className="numeric text-[0.8125rem] break-words text-foreground">
                   {row.value}
                 </dd>

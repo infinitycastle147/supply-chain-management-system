@@ -348,17 +348,28 @@
    Utilities
    ======================================================================== */
 
-/* Mono, small, wide-tracked, uppercase — the label language of a shipping
-   manifest. Used for eyebrows, table headers, field labels, and metadata,
-   which is what keeps those from competing with real content. */
+/* A quiet standalone kicker word — a page section, a card eyebrow. Sits a
+   notch quieter than the content it introduces without pretending to be a
+   different alphabet from it. */
 @utility eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.2;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--muted-foreground);
+}
+
+/* Form/detail/table-header labels — quiet body text sitting next to the
+   value it names, not a separate manifest alphabet. Reserve mono
+   (`.numeric`, `.code`) for the values themselves: IDs, codes, timestamps. */
+@utility field-label {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: normal;
+  color: var(--foreground);
 }
 
 /* Figures that sit in a column: quantities, currency, IDs, counts. */
@@ -393,6 +404,19 @@
   width: 3px;
   border-start-start-radius: inherit;
   border-end-start-radius: inherit;
+}
+
+/* The route-network diagram's flow animation — a dashed line's offset
+   cycling to read as motion along a path. Respects the reduced-motion rule
+   above (animation-duration gets forced to near-zero there). */
+@keyframes route-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@utility animate-route-flow {
+  animation: route-flow 1.4s linear infinite;
 }
 
 /* Hairline used to close a page header or separate a metadata strip.

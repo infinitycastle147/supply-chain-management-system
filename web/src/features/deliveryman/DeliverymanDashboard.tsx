@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { CircleDot, ClipboardList, Truck, RotateCcw } from "lucide-react";
-import { PageHeader } from "@/components/patterns/page-header";
-import { StatCard } from "@/components/patterns/stat-card";
 import { ErrorState } from "@/components/patterns/error-state";
+import { PageHeader } from "@/components/patterns/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useDeliverymanScope } from "@/features/deliveryman/useDeliverymanScope";
 import { analyticsApi } from "@/lib/api/analytics.api";
 import { queryKeys } from "@/lib/query/keys";
@@ -23,6 +23,7 @@ export function DeliverymanDashboard() {
   const transfersActive = data?.w2worder.length ?? 0;
   const supplyActive = (data?.["supply-order"].length ?? 0) + (data?.["return-supply-order"].length ?? 0);
   const returnsActive = data?.["return-order"].length ?? 0;
+  const pendingActive = ordersActive + transfersActive + supplyActive;
 
   if (isError) {
     return (
@@ -39,25 +40,33 @@ export function DeliverymanDashboard() {
         eyebrow="Delivery Man"
         title="Dashboard"
         description="Your availability and what's currently in motion."
+        actions={
+          isLoadingScope ? (
+            <Skeleton className="h-6 w-20" />
+          ) : (
+            <Badge
+              variant="outline"
+              className={
+                isAvailable
+                  ? "border-transparent bg-status-delivered-bg text-status-delivered-fg"
+                  : "border-transparent bg-status-cancelled-bg text-status-cancelled-fg"
+              }
+            >
+              {isAvailable ? "Available" : "Unavailable"}
+            </Badge>
+          )
+        }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="My status"
-          value={isAvailable ? "Available" : "Unavailable"}
-          icon={CircleDot}
-          rail={isAvailable ? "bg-status-delivered" : "bg-status-cancelled"}
-          isLoading={isLoadingScope}
-        />
-        <StatCard label="Customer orders" value={ordersActive} icon={ClipboardList} isLoading={isLoading} />
-        <StatCard label="Transfers" value={transfersActive} icon={Truck} isLoading={isLoading} />
-        <StatCard label="Supply & returns" value={supplyActive + returnsActive} icon={RotateCcw} isLoading={isLoading} />
-      </div>
-
-      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Card size="sm">
           <CardContent className="flex items-center justify-between">
-            <CardTitle>Pending queue</CardTitle>
+            <div>
+              <CardTitle>Pending queue</CardTitle>
+              <p className="field-label mt-1 text-muted-foreground">
+                {isLoading ? <Skeleton className="h-4 w-16" /> : `${pendingActive} in motion`}
+              </p>
+            </div>
             <Button asChild size="sm" variant="outline">
               <Link to="/deliveryman/pending">Open</Link>
             </Button>
@@ -65,7 +74,12 @@ export function DeliverymanDashboard() {
         </Card>
         <Card size="sm">
           <CardContent className="flex items-center justify-between">
-            <CardTitle>Returns queue</CardTitle>
+            <div>
+              <CardTitle>Returns queue</CardTitle>
+              <p className="field-label mt-1 text-muted-foreground">
+                {isLoading ? <Skeleton className="h-4 w-16" /> : `${returnsActive} in motion`}
+              </p>
+            </div>
             <Button asChild size="sm" variant="outline">
               <Link to="/deliveryman/returns">Open</Link>
             </Button>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Minus, Plus, Search, ShoppingCart } from "lucide-react";
+import { Archive, Box, Boxes, Layers, Minus, Package, Plus, Search, ShoppingCart } from "lucide-react";
 import { PageHeader } from "@/components/patterns/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,9 +14,29 @@ import { useCartStore } from "@/lib/cart/cart-store";
 import type { ApiError } from "@/lib/api/client";
 import type { Product } from "@/lib/types/product";
 
+// No product photography to source honestly, so each card gets a quiet,
+// deterministic glyph instead of a flat text-only header — same product
+// always gets the same tint/icon pair, picked from the app's existing
+// categorical chart palette rather than inventing a new one. Class names are
+// spelled out in full (not templated) so Tailwind's static scan picks them up.
+const GLYPHS = [
+  { Icon: Package, tint: "bg-chart-1/10", fg: "text-chart-1" },
+  { Icon: Box, tint: "bg-chart-2/10", fg: "text-chart-2" },
+  { Icon: Boxes, tint: "bg-chart-3/10", fg: "text-chart-3" },
+  { Icon: Layers, tint: "bg-chart-4/10", fg: "text-chart-4" },
+  { Icon: Archive, tint: "bg-chart-5/10", fg: "text-chart-5" },
+];
+
+function glyphFor(id: string) {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return GLYPHS[hash % GLYPHS.length];
+}
+
 function ProductCard({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
   const add = useCartStore((state) => state.add);
+  const { Icon, tint, fg } = glyphFor(product.id);
 
   function handleAdd() {
     add({ productId: product.id, name: product.name, price: Number(product.price) || 0 }, quantity);
@@ -24,7 +44,10 @@ function ProductCard({ product }: { product: Product }) {
 
   return (
     <Card size="sm">
-      <CardHeader className="border-b pb-3">
+      <CardHeader className="flex items-center gap-3 border-b pb-3">
+        <div className={`flex size-10 shrink-0 items-center justify-center rounded-md ${tint}`}>
+          <Icon aria-hidden className={`size-5 ${fg}`} />
+        </div>
         <CardTitle className="truncate">{product.name}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 pt-3">

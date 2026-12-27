@@ -1,5 +1,5 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface RevenueChartProps<T> {
@@ -8,6 +8,8 @@ interface RevenueChartProps<T> {
   xKey: keyof T & string;
   yKey: keyof T & string;
   isLoading?: boolean;
+  /** An optional lead figure next to the title — e.g. the total this chart breaks down. */
+  headline?: { value: string | number; unit?: string };
 }
 
 const currency = (value: number) =>
@@ -18,11 +20,25 @@ const currency = (value: number) =>
  * recessive (horizontal rules only, no axis lines, no tick marks) so the bars
  * are the only thing with weight.
  */
-export function RevenueChart<T>({ title, data, xKey, yKey, isLoading }: RevenueChartProps<T>) {
+export function RevenueChart<T>({ title, data, xKey, yKey, isLoading, headline }: RevenueChartProps<T>) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
+        {headline ? (
+          <CardAction>
+            {isLoading ? (
+              <Skeleton className="h-7 w-16" />
+            ) : (
+              <p className="numeric font-heading flex items-baseline gap-0.5 text-xl leading-none font-semibold tracking-[-0.02em] text-foreground">
+                {headline.unit ? (
+                  <span className="text-[0.65em] font-medium text-muted-foreground">{headline.unit}</span>
+                ) : null}
+                {headline.value}
+              </p>
+            )}
+          </CardAction>
+        ) : null}
       </CardHeader>
       <CardContent className="pl-0">
         {isLoading ? (

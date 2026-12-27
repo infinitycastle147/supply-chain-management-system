@@ -1,11 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Boxes, AlertTriangle, ClipboardList, Warehouse as WarehouseIcon } from "lucide-react";
 import { PageHeader } from "@/components/patterns/page-header";
-import { StatCard } from "@/components/patterns/stat-card";
 import { ErrorState } from "@/components/patterns/error-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/patterns/data-table/data-table";
 import { DataTableColumnHeader } from "@/components/patterns/data-table/column-header";
@@ -93,26 +92,28 @@ export function WManagerHome() {
         eyebrow="Warehouse Manager"
         title={warehouse?.name ?? "Home"}
         description="This warehouse's stock levels and supplier requests."
-        actions={warehouseId ? <RequestStockDialog warehouseId={warehouseId} /> : null}
+        actions={
+          <>
+            {warehouse?.status ? (
+              <Badge variant="outline" className="capitalize">
+                {warehouse.status}
+              </Badge>
+            ) : null}
+            {warehouseId ? <RequestStockDialog warehouseId={warehouseId} /> : null}
+          </>
+        }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Warehouse status" value={warehouse?.status ?? "—"} icon={WarehouseIcon} isLoading={isLoading} />
-        <StatCard label="Products stocked" value={inventory.length} icon={Boxes} isLoading={isLoading} />
-        <StatCard
-          label="Low stock"
-          value={lowStockCount}
-          icon={AlertTriangle}
-          rail={lowStockCount > 0 ? "bg-status-cancelled" : undefined}
-          isLoading={isLoading}
-        />
-        <StatCard label="Open requests" value={openRequests.length} icon={ClipboardList} isLoading={isLoading} />
-      </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card>
-          <CardHeader className="border-b pb-4">
+          <CardHeader className="flex flex-row items-center justify-between border-b pb-4">
             <CardTitle>Inventory</CardTitle>
+            <span className="field-label text-muted-foreground">
+              {inventory.length} product{inventory.length === 1 ? "" : "s"}
+              {lowStockCount > 0 ? (
+                <span className="text-status-cancelled-fg"> · {lowStockCount} low stock</span>
+              ) : null}
+            </span>
           </CardHeader>
           <CardContent className="pt-4">
             <DataTable
@@ -128,7 +129,12 @@ export function WManagerHome() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between border-b pb-4">
-            <CardTitle>Recent requests</CardTitle>
+            <div className="flex items-center gap-2">
+              <CardTitle>Recent requests</CardTitle>
+              {openRequests.length > 0 ? (
+                <span className="field-label text-muted-foreground">{openRequests.length} open</span>
+              ) : null}
+            </div>
             <Button asChild variant="ghost" size="sm">
               <Link to="/wmanager/pending">View all</Link>
             </Button>

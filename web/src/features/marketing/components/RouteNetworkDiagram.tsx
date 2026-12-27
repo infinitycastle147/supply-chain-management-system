@@ -24,13 +24,24 @@ const STATUS_STROKE: Record<Edge["status"], string> = {
   delivered: "stroke-status-delivered",
 };
 
-const NODES = [
-  { cx: 170, cy: 170, r: 11, hub: true },
-  { cx: 340, cy: 80, r: 7 },
-  { cx: 440, cy: 170, r: 7 },
-  { cx: 360, cy: 270, r: 7 },
-  { cx: 90, cy: 270, r: 7 },
-  { cx: 90, cy: 70, r: 7 },
+interface Node {
+  cx: number;
+  cy: number;
+  r: number;
+  label: string;
+  anchor: "start" | "middle" | "end";
+  dy: number;
+  dx?: number;
+  hub?: boolean;
+}
+
+const NODES: Node[] = [
+  { cx: 170, cy: 170, r: 11, hub: true, label: "Admin HQ", anchor: "middle", dy: 28 },
+  { cx: 340, cy: 80, r: 7, label: "Warehouse", anchor: "start", dy: -14 },
+  { cx: 440, cy: 170, r: 7, label: "Supplier", anchor: "start", dy: 5, dx: 14 },
+  { cx: 360, cy: 270, r: 7, label: "Delivery driver", anchor: "start", dy: 22 },
+  { cx: 90, cy: 270, r: 7, label: "Customer", anchor: "end", dy: 22 },
+  { cx: 90, cy: 70, r: 7, label: "Warehouse", anchor: "end", dy: -14 },
 ];
 
 export function RouteNetworkDiagram({ className }: { className?: string }) {
@@ -39,7 +50,7 @@ export function RouteNetworkDiagram({ className }: { className?: string }) {
       viewBox="0 0 520 340"
       className={className}
       role="img"
-      aria-label="Diagram of warehouses connected by delivery routes, colored by status"
+      aria-label="Diagram of the admin hub connected to warehouses, a supplier, a delivery driver and a customer by delivery routes, colored by status"
     >
       {EDGES.map((edge, i) => (
         <path
@@ -53,13 +64,22 @@ export function RouteNetworkDiagram({ className }: { className?: string }) {
         />
       ))}
       {NODES.map((node, i) => (
-        <circle
-          key={i}
-          cx={node.cx}
-          cy={node.cy}
-          r={node.r}
-          className={node.hub ? "fill-sidebar-accent-foreground" : "fill-sidebar-foreground/70"}
-        />
+        <g key={i}>
+          <circle
+            cx={node.cx}
+            cy={node.cy}
+            r={node.r}
+            className={node.hub ? "fill-sidebar-accent-foreground" : "fill-sidebar-foreground/70"}
+          />
+          <text
+            x={node.cx + (node.dx ?? 0)}
+            y={node.cy + node.dy}
+            textAnchor={node.anchor}
+            className={`fill-sidebar-foreground/60 font-sans text-[13px] ${node.hub ? "font-medium fill-sidebar-accent-foreground/90" : ""}`}
+          >
+            {node.label}
+          </text>
+        </g>
       ))}
     </svg>
   );

@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { ClipboardList, History, RotateCcw } from "lucide-react";
 import { ErrorState } from "@/components/patterns/error-state";
 import { PageHeader } from "@/components/patterns/page-header";
+import { StatCard } from "@/components/patterns/stat-card";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDeliverymanScope } from "@/features/deliveryman/useDeliverymanScope";
 import { analyticsApi } from "@/lib/api/analytics.api";
@@ -59,40 +59,35 @@ export function DeliverymanDashboard() {
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card size="sm">
-          <CardContent className="flex items-center justify-between">
-            <div>
-              <CardTitle>Pending queue</CardTitle>
-              <p className="field-label mt-1 text-muted-foreground">
-                {isLoading ? <Skeleton className="h-4 w-16" /> : `${pendingActive} in motion`}
-              </p>
-            </div>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/deliveryman/pending">Open</Link>
-            </Button>
-          </CardContent>
-        </Card>
-        <Card size="sm">
-          <CardContent className="flex items-center justify-between">
-            <div>
-              <CardTitle>Returns queue</CardTitle>
-              <p className="field-label mt-1 text-muted-foreground">
-                {isLoading ? <Skeleton className="h-4 w-16" /> : `${returnsActive} in motion`}
-              </p>
-            </div>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/deliveryman/returns">Open</Link>
-            </Button>
-          </CardContent>
-        </Card>
-        <Card size="sm">
-          <CardContent className="flex items-center justify-between">
-            <CardTitle>Delivery history</CardTitle>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/deliveryman/completed">Open</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <Link to="/deliveryman/pending" className="rounded-[calc(var(--radius)+1px)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <StatCard
+            icon={ClipboardList}
+            label="Pending queue"
+            value={pendingActive}
+            hint="Jobs open to accept or already yours, in motion"
+            isLoading={isLoading}
+            className="transition-colors hover:border-foreground/20"
+          />
+        </Link>
+        <Link to="/deliveryman/returns" className="rounded-[calc(var(--radius)+1px)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <StatCard
+            icon={RotateCcw}
+            label="Returns queue"
+            value={returnsActive}
+            hint="Customer and supplier returns in motion"
+            isLoading={isLoading}
+            className="transition-colors hover:border-foreground/20"
+          />
+        </Link>
+        <Link to="/deliveryman/completed" className="rounded-[calc(var(--radius)+1px)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <StatCard
+            icon={History}
+            label="Delivery history"
+            value="—"
+            hint="Everything you've delivered, across every order type"
+            className="transition-colors hover:border-foreground/20"
+          />
+        </Link>
       </div>
     </div>
   );

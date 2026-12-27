@@ -57,7 +57,7 @@ export function Landing() {
   return (
     <div className="bg-background">
       {/* --- Nav --------------------------------------------------------- */}
-      <header className="flex items-center justify-between px-5 py-5 sm:px-10">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-10">
         <div className="flex items-center gap-2.5">
           <DispatchMark className="size-7 text-foreground" />
           <span className="font-heading text-lg font-semibold tracking-[-0.01em]">Dispatch</span>
@@ -68,10 +68,9 @@ export function Landing() {
       </header>
 
       {/* --- 1. Hero ------------------------------------------------------ */}
-      <section className="grid gap-10 px-5 py-12 sm:px-10 lg:grid-cols-2 lg:items-center lg:py-20 xl:px-16">
+      <section className="grid gap-10 px-5 py-10 sm:px-10 lg:grid-cols-2 lg:items-center lg:py-16 xl:px-16">
         <div className="max-w-xl">
-          <p className="eyebrow text-muted-foreground">Supply chain operations</p>
-          <h1 className="font-heading mt-4 text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.03em] text-foreground sm:text-[3rem]">
+          <h1 className="font-heading text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.03em] text-foreground sm:text-[2.75rem] sm:leading-[1.05] lg:text-[3rem]">
             One console for the whole supply chain.
           </h1>
           <p className="mt-5 max-w-md text-[0.9375rem] leading-relaxed text-muted-foreground">
@@ -79,16 +78,19 @@ export function Landing() {
             customers each get the one screen built for their job — instead of
             a spreadsheet, a phone call, and a different login for everyone.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Button asChild size="lg" className="w-full sm:w-auto">
               <Link to="/register">Create an account</Link>
             </Button>
-            <Button asChild variant="outline" size="lg">
+            <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
               <Link to="/login">Sign in</Link>
             </Button>
           </div>
+          <p className="field-label mt-5 text-muted-foreground">
+            Five roles. One login. Four-stage tracking on every order.
+          </p>
         </div>
-        <div className="rounded-xl border border-sidebar-border/70 bg-sidebar p-6 sm:p-8">
+        <div className="flex min-h-[20rem] items-center rounded-xl border border-sidebar-border/70 bg-sidebar p-6 sm:p-8">
           <RouteNetworkDiagram className="h-auto w-full" />
         </div>
       </section>
@@ -96,8 +98,7 @@ export function Landing() {
       {/* --- 2. The problem ------------------------------------------------ */}
       <section className="border-t border-border px-5 py-14 sm:px-10 xl:px-16">
         <div className="max-w-2xl">
-          <p className="eyebrow text-muted-foreground">Why one console</p>
-          <h2 className="font-heading mt-3 text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
+          <h2 className="font-heading text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
             Right now, that order is in five different places.
           </h2>
           <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted-foreground">
@@ -112,35 +113,37 @@ export function Landing() {
 
       {/* --- 3. Role-by-role walkthrough ------------------------------------ */}
       <section className="border-t border-border bg-sidebar px-5 py-14 text-sidebar-foreground sm:px-10 xl:px-16">
-        <p className="eyebrow text-sidebar-foreground/55">Five roles, five consoles</p>
-        <h2 className="font-heading mt-3 max-w-xl text-2xl font-semibold tracking-[-0.02em] text-sidebar-accent-foreground sm:text-[1.75rem]">
-          Everyone signs in to the same app. Nobody sees someone else's job.
+        <h2 className="font-heading max-w-md text-2xl font-semibold tracking-[-0.02em] text-sidebar-accent-foreground sm:max-w-xl sm:text-[1.75rem]">
+          One app. Five roles, each with its own console.
         </h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 divide-y divide-sidebar-border/70 border-t border-sidebar-border/70">
           {ROLES.map(({ icon: Icon, name, copy }) => (
-            <div
-              key={name}
-              className="rounded-lg border border-sidebar-border/70 bg-sidebar-accent/40 p-5"
-            >
-              <Icon aria-hidden className="size-5 text-sidebar-accent-foreground" />
-              <p className="font-heading mt-3 text-[0.9375rem] font-semibold text-sidebar-accent-foreground">
-                {name}
-              </p>
-              <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-sidebar-foreground/70">
-                {copy}
-              </p>
-            </div>
+            <li key={name} className="flex items-start gap-4 py-5 sm:items-center">
+              <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-sidebar-accent-foreground sm:mt-0" />
+              <div className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:items-baseline sm:gap-6">
+                <p className="font-heading text-[0.9375rem] font-semibold text-sidebar-accent-foreground">
+                  {name}
+                </p>
+                <p className="max-w-lg text-[0.8125rem] leading-relaxed text-sidebar-foreground/70">
+                  {copy}
+                </p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       {/* --- 4. Order lifecycle --------------------------------------------- */}
       <section className="border-t border-border px-5 py-14 sm:px-10 xl:px-16">
-        <p className="eyebrow text-muted-foreground">One order, start to finish</p>
-        <h2 className="font-heading mt-3 max-w-xl text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
+        <h2 className="font-heading max-w-xl text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
           Every order moves through the same four stops.
         </h2>
-        <div className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-4 overflow-x-auto">
+        <p className="mt-4 max-w-lg text-[0.8125rem] leading-relaxed text-muted-foreground">
+          A customer order, a warehouse-to-warehouse transfer, and a supplier
+          restock all carry the same four-stage status — so a cancelled or
+          rejected order is just as visible as one still moving.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-4 overflow-x-auto">
           {LIFECYCLE.map((step, i) => (
             <div key={step.status} className="flex items-center gap-2">
               <StatusBadge status={step.status} />
@@ -150,19 +153,13 @@ export function Landing() {
             </div>
           ))}
         </div>
-        <p className="mt-5 max-w-lg text-[0.8125rem] leading-relaxed text-muted-foreground">
-          A customer order, a warehouse-to-warehouse transfer, and a supplier
-          restock all carry the same four-stage status — so a cancelled or
-          rejected order is just as visible as one still moving.
-        </p>
       </section>
 
       {/* --- 5. Analytics / visibility --------------------------------------- */}
       <section className="border-t border-border px-5 py-14 sm:px-10 xl:px-16">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <div>
-            <p className="eyebrow text-muted-foreground">For admins</p>
-            <h2 className="font-heading mt-3 text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
+            <h2 className="font-heading text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
               Revenue by month, by product, in one dashboard.
             </h2>
             <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-muted-foreground">
@@ -185,8 +182,7 @@ export function Landing() {
 
       {/* --- 6. Returns & transfers ------------------------------------------- */}
       <section className="border-t border-border px-5 py-14 sm:px-10 xl:px-16">
-        <p className="eyebrow text-muted-foreground">When things don't go as planned</p>
-        <h2 className="font-heading mt-3 max-w-xl text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
+        <h2 className="font-heading max-w-xl text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
           Returns and transfers are built in, not bolted on.
         </h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -217,11 +213,10 @@ export function Landing() {
 
       {/* --- 7. Security / access ------------------------------------------- */}
       <section className="border-t border-border px-5 py-14 sm:px-10 xl:px-16">
-        <div className="flex max-w-2xl gap-4">
-          <ShieldCheck aria-hidden className="mt-1 size-6 shrink-0 text-muted-foreground" />
+        <div className="flex max-w-2xl flex-col gap-3 sm:flex-row sm:gap-4">
+          <ShieldCheck aria-hidden className="size-6 shrink-0 text-muted-foreground sm:mt-1" />
           <div>
-            <p className="eyebrow text-muted-foreground">Access</p>
-            <h2 className="font-heading mt-3 text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
+            <h2 className="font-heading text-[1.375rem] font-semibold tracking-[-0.02em] text-foreground sm:text-[1.75rem]">
               Your role decides what you see — automatically.
             </h2>
             <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted-foreground">

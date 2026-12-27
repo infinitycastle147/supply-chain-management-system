@@ -11,6 +11,12 @@
       "source": "https://github.com/travisvaleri/fontpool",
       "path": "SKILL.md",
       "commit": "13f7860e1413dc4dc2e672589f9c2129dc6ca981"
+    },
+    {
+      "name": "agent-browser",
+      "source": "https://github.com/vercel-labs/agent-browser",
+      "path": "skills/agent-browser/SKILL.md",
+      "commit": "6b86f23e8e453a7a4cc1a773824f32f628812881"
     }
   ]
 }

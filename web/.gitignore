@@ -14,6 +14,9 @@ dist-ssr
 *.tsbuildinfo
 coverage
 
+# design-taste-frontend skill's local visual review output
+.taste-skill
+
 # Env files (keep .env.example tracked)
 .env
 .env.*

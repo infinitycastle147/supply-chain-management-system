@@ -43,3 +43,12 @@ error.
 See `web/README.md` for the frontend. For the backend, copy
 `backend/src/main/resources/application.properties.example` to `application.properties`, fill in your
 database settings, and set the `JWT_SECRET` environment variable before starting.
+
+## Seeding demo data
+
+`scripts/seed-dev-data.py` (stdlib `requests`, run with `python3 scripts/seed-dev-data.py` against a
+running `docker compose up` stack) creates one account per role, two warehouses with stock, a
+supplier catalog, and a couple of sample orders — enough to explore every screen without starting
+from an empty database. It bootstraps its own auth by self-registering a customer first, since the
+backend only checks that a request has *a* valid token, not which role it belongs to (see the
+security note in `docs/ARCHITECTURE.md`).

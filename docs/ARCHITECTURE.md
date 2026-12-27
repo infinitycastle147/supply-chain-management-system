@@ -39,6 +39,31 @@ history, not as code in this repo):
 
 Neither of those two cross-service calls ever worked correctly in production before the port.
 
+### Running it in containers
+
+`docker-compose.yml` at the repo root brings up all three pieces — `mongo`, `backend`, `web`
+(built from each directory's `Dockerfile`, `web/`'s multi-staged through an nginx image with an
+SPA fallback for client-side routing). `backend/.dockerignore` and `web/.dockerignore` keep build
+artifacts and `node_modules` out of the build context.
+
+Two things that aren't obvious from the compose file alone, both found by actually running the
+stack rather than just reading it:
+
+- **`application.properties` is gitignored** (it can hold secrets) and isn't in the build
+  context, so the `${MONGODB_URI}` placeholder inside it never resolves in a container built from
+  a clean checkout — Spring Boot silently falls back to its hardcoded `localhost:27017` default,
+  which is unreachable from inside the container. The compose file sidesteps this by setting
+  `SPRING_DATA_MONGODB_URI` / `SPRING_DATA_MONGODB_DATABASE` directly, which Spring Boot's
+  standard env-var binding picks up with no properties file needed at all.
+- **`JWT_SECRET` must be valid Base64 decoding to >= 64 bytes.** `JwtHelper` decodes it as a
+  Base64 signing key and signs with HS512, which requires a 512-bit (64-byte) key. Get either
+  property wrong and every request — including login — fails identically: a generic
+  "Full authentication is required" 401 with no mention of the secret, because the exception is
+  thrown inside the security filter chain before it reaches any application code that could give
+  a clearer error. Generate a valid one with `openssl rand -base64 64`, and watch out for shells
+  that emit base64 output with wrapped `\r\n` line breaks if you're stripping newlines manually —
+  `tr -d '\n'` alone can leave a stray `\r` embedded mid-secret.
+
 ## 2. Roles & permissions
 
 Five roles share one app shell (`web/`); each gets its own nav and landing page, resolved from the

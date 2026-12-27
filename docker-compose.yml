@@ -1,0 +1,49 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      # application.properties is gitignored (may hold secrets) and isn't
+      # in the build context, so there's no ${MONGODB_URI} placeholder to
+      # resolve inside the jar — drive Mongo config straight through
+      # Spring Boot's standard env-var binding instead, which needs no
+      # properties file in the image at all.
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017
+      SPRING_DATA_MONGODB_DATABASE: inventory
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in a .env file — see .env.example}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  web:
+    build:
+      context: ./web
+      args:
+        # Vite bakes this into the bundle at build time, so it has to be the
+        # URL the *browser* can reach — that's the host-mapped backend port
+        # below, not the in-network service name "backend".
+        VITE_API_BASE_URL: http://localhost:8080
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  mongo_data:

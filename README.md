@@ -25,6 +25,21 @@ warehouse-to-warehouse transfers, delivery management, and an admin back-office.
 
 ## Running
 
+### With Docker (whole stack)
+
+```bash
+cp .env.example .env   # fill in a real JWT_SECRET — see the comment in .env.example
+docker compose up --build
+```
+
+Brings up MongoDB, the backend (`http://localhost:8080`), and the frontend
+(`http://localhost:5173`) together. `JWT_SECRET` must be valid Base64 that decodes to at least 64
+bytes (`openssl rand -base64 64`) — the app signs tokens with HS512, which requires a key of that
+size; anything shorter or non-Base64 fails silently as a 401 on every request, not a clear startup
+error.
+
+### Without Docker
+
 See `web/README.md` for the frontend. For the backend, copy
 `backend/src/main/resources/application.properties.example` to `application.properties`, fill in your
 database settings, and set the `JWT_SECRET` environment variable before starting.

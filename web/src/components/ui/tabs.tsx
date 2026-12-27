@@ -27,7 +27,13 @@ function Tabs({
 const tabsListVariants = cva(
   // max-w-full + overflow-x-auto so a long strip (the five order types) stays
   // reachable on a phone instead of running off the edge of the screen.
-  "group/tabs-list inline-flex w-fit max-w-full items-center justify-center overflow-x-auto rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-9 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-vertical/tabs:overflow-x-visible data-[variant=line]:rounded-none",
+  // overflow-y-visible is required alongside it: per the CSS overflow spec,
+  // leaving one axis at the default "visible" while the other is "auto"
+  // gets silently resolved to "auto" on both axes — which drew a spurious
+  // vertical scrollbar next to short tab strips, triggered by the active-
+  // tab underline (`after:bottom-[-5px]` below) sitting just outside the
+  // list's own box.
+  "group/tabs-list inline-flex w-fit max-w-full items-center justify-center overflow-x-auto overflow-y-visible rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-9 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-vertical/tabs:overflow-x-visible data-[variant=line]:rounded-none",
   {
     variants: {
       variant: {

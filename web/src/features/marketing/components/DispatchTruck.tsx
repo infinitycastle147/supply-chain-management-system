@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
@@ -22,6 +22,153 @@ const CAB_TEAL = "#1e6f7e";
 const PANEL_DARK = "#141b21";
 const CREAM = "#eae6db";
 const HIVIS = "#e8850c";
+const LIVERY_INK = "#16222b";
+
+/**
+ * Paints the Dispatch livery — the container brand mark (see DispatchMark) plus
+ * the wordmark — onto a transparent canvas, so it can ride on the cargo-box
+ * flanks like printed signage. Same glyph the header uses: a rounded container
+ * body, three corrugation ribs, a hi-vis base line, then "Dispatch" set in the
+ * site heading face.
+ */
+function drawLivery(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.clearRect(0, 0, w, h);
+
+  // ── brand mark, drawn in the SVG's own 24-unit space, scaled up ──
+  const markSize = 184;
+  const mx = 26;
+  const my = (h - markSize) / 2;
+  const s = markSize / 24;
+  ctx.save();
+  ctx.translate(mx, my);
+  ctx.scale(s, s);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+
+  // container body (rounded rect, 2.75,4.75 → 18.5×14.5, r 1.75)
+  const rx = 2.75, ry = 4.75, rw = 18.5, rh = 14.5, r = 1.75;
+  ctx.beginPath();
+  ctx.moveTo(rx + r, ry);
+  ctx.arcTo(rx + rw, ry, rx + rw, ry + rh, r);
+  ctx.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
+  ctx.arcTo(rx, ry + rh, rx, ry, r);
+  ctx.arcTo(rx, ry, rx + rw, ry, r);
+  ctx.closePath();
+  ctx.strokeStyle = LIVERY_INK;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // corrugation ribs
+  ctx.globalAlpha = 0.55;
+  ctx.beginPath();
+  for (const x of [8, 12, 16]) {
+    ctx.moveTo(x, 8.5);
+    ctx.lineTo(x, 15.5);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // hi-vis base
+  ctx.strokeStyle = HIVIS;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(4.5, 17.25);
+  ctx.lineTo(19.5, 17.25);
+  ctx.stroke();
+  ctx.restore();
+
+  // ── wordmark, fitted to the remaining width ──
+  const textX = mx + markSize + 30;
+  const avail = w - textX - 24;
+  ctx.fillStyle = LIVERY_INK;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "-3px";
+  let fs = 160;
+  do {
+    ctx.font = `600 ${fs}px "Archivo Variable", "IBM Plex Sans Variable", sans-serif`;
+  } while (ctx.measureText("Dispatch").width > avail && (fs -= 4) > 24);
+  ctx.fillText("Dispatch", textX, h / 2 + 3);
+}
+
+/**
+ * Two decal planes carrying the livery, one on each cargo-box flank. The far
+ * flank samples a horizontally-flipped copy of the same canvas so the wordmark
+ * reads the right way round from both sides rather than mirrored on one.
+ */
+function TruckLivery() {
+  const { canvas, ctx, tex, texFlip } = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 640;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d")!;
+    const make = () => {
+      const t = new THREE.CanvasTexture(canvas);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+      return t;
+    };
+    const tex = make();
+    const texFlip = make();
+    texFlip.repeat.x = -1;
+    texFlip.offset.x = 1;
+    return { canvas, ctx, tex, texFlip };
+  }, []);
+
+  useEffect(() => {
+    const draw = () => {
+      drawLivery(ctx, canvas.width, canvas.height);
+      tex.needsUpdate = true;
+      texFlip.needsUpdate = true;
+    };
+    draw();
+    let cancelled = false;
+    // Redraw once the heading face is ready, so the wordmark isn't drawn in a fallback.
+    document.fonts?.ready.then(() => {
+      if (!cancelled) draw();
+    });
+    return () => {
+      cancelled = true;
+      tex.dispose();
+      texFlip.dispose();
+    };
+  }, [canvas, ctx, tex, texFlip]);
+
+  const W = 1.12;
+  const H = (W * 256) / 640;
+  return (
+    <group>
+      {/* right flank (+X) */}
+      <mesh position={[0.506, 0.3, 0.28]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[W, H]} />
+        <meshStandardMaterial
+          map={texFlip}
+          transparent
+          depthWrite={false}
+          roughness={0.55}
+          metalness={0}
+          side={THREE.DoubleSide}
+          polygonOffset
+          polygonOffsetFactor={-2}
+        />
+      </mesh>
+      {/* left flank (-X) */}
+      <mesh position={[-0.506, 0.3, 0.28]} rotation={[0, -Math.PI / 2, 0]}>
+        <planeGeometry args={[W, H]} />
+        <meshStandardMaterial
+          map={tex}
+          transparent
+          depthWrite={false}
+          roughness={0.55}
+          metalness={0}
+          side={THREE.DoubleSide}
+          polygonOffset
+          polygonOffsetFactor={-2}
+        />
+      </mesh>
+    </group>
+  );
+}
 
 export function DispatchTruck({ moving = false }: { moving?: boolean }) {
   const wheelRefs = useRef<THREE.Group[]>([]);
@@ -64,6 +211,8 @@ export function DispatchTruck({ moving = false }: { moving?: boolean }) {
           <meshStandardMaterial color={HIVIS} emissive={HIVIS} emissiveIntensity={1.3} roughness={0.5} toneMapped={false} />
         </mesh>
       ))}
+      {/* Dispatch livery — brand mark + wordmark on each cargo-box flank */}
+      <TruckLivery />
       {/* Rear doors (toward +Z): a centre seam and two handles so the back reads as doors, not a blank wall */}
       <mesh position={[0, 0.18, 1.06]}>
         <boxGeometry args={[0.03, 0.9, 0.02]} />

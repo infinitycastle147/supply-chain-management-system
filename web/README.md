@@ -172,9 +172,4 @@ See `.env.example`. Never commit a real `.env` — it's gitignored.
 
 ## Screenshots
 
-_Screenshots are pending — the app requires an authenticated session against a live backend to capture role dashboards. Add PNGs under `docs/screenshots/` and reference them here, e.g.:_
-
-```md
-![Login](docs/screenshots/login.png)
-![Admin dashboard](docs/screenshots/admin-dashboard.png)
-```
+See the repo-root [README](../README.md#screenshots) for screenshots of each role's console, captured against the seeded demo stack (`../docs/screenshots/`).

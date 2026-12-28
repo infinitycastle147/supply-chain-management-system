@@ -29,8 +29,10 @@ function AdminPanel() {
           { label: "This month", value: "₹3.49L" },
         ].map((stat) => (
           <div key={stat.label} className="rounded-md border border-border bg-background p-2.5">
-            <p className="numeric font-heading text-lg font-semibold text-foreground">{stat.value}</p>
-            <p className="text-[0.6875rem] text-muted-foreground">{stat.label}</p>
+            <p className="numeric font-heading text-lg font-semibold whitespace-nowrap text-foreground">
+              {stat.value}
+            </p>
+            <p className="mt-0.5 text-[0.6875rem] leading-tight text-muted-foreground">{stat.label}</p>
           </div>
         ))}
       </div>
@@ -156,23 +158,61 @@ function DeliveryManPanel() {
 
 function CustomerPanel() {
   const activeIndex = 2; // "shipped"
+  const captions = [
+    "Order received",
+    "Warehouse confirmed",
+    "Out for delivery · 12 min ago",
+    "Estimated today",
+  ];
   return (
     <div>
-      <p className="field-label text-muted-foreground">Order #4821</p>
-      <div className="mt-3 flex items-center gap-2 overflow-x-auto">
-        {LIFECYCLE.map((step, i) => (
-          <div key={step.status} className="flex items-center gap-2">
-            <StatusBadge
-              status={step.status}
-              className={i > activeIndex ? "opacity-40" : undefined}
-            />
-            {i < LIFECYCLE.length - 1 ? <span aria-hidden className="h-px w-5 bg-border-strong" /> : null}
-          </div>
-        ))}
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="field-label text-muted-foreground">Order #4821</p>
+        <StatusBadge status="shipped" />
       </div>
-      <p className="mt-4 text-[0.8125rem] leading-relaxed text-muted-foreground">
-        Out for delivery, last updated 12 minutes ago. The same four stages
-        every role sees — just filtered to this one order.
+      <ol className="mt-4">
+        {LIFECYCLE.map((step, i) => {
+          const done = i < activeIndex;
+          const active = i === activeIndex;
+          const last = i === LIFECYCLE.length - 1;
+          return (
+            <li key={step.status} className="flex gap-3">
+              <div className="flex flex-col items-center">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "flex size-5 shrink-0 items-center justify-center rounded-full",
+                    done && "bg-status-delivered text-white",
+                    active && "bg-status-in-transit text-white ring-4 ring-status-in-transit-bg",
+                    !done && !active && "border border-border-strong bg-background",
+                  )}
+                >
+                  {done ? <Check className="size-3" /> : active ? <span className="size-1.5 rounded-full bg-white" /> : null}
+                </span>
+                {!last ? (
+                  <span
+                    aria-hidden
+                    className={cn("w-px flex-1", i < activeIndex ? "bg-status-delivered/50" : "bg-border")}
+                  />
+                ) : null}
+              </div>
+              <div className={cn("pb-4", last && "pb-0")}>
+                <p
+                  className={cn(
+                    "text-[0.8125rem] font-medium",
+                    done || active ? "text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {step.label}
+                </p>
+                <p className="text-[0.6875rem] text-muted-foreground">{captions[i]}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-1 border-t border-border pt-3 text-[0.6875rem] leading-relaxed text-muted-foreground">
+        The same four stages every role sees — filtered to this one order.
       </p>
     </div>
   );
@@ -192,7 +232,7 @@ export function RoleConsole() {
   const Panel = role.Panel;
 
   return (
-    <div className="mt-8 grid gap-6 lg:grid-cols-[18rem_1fr] lg:gap-8">
+    <div className="mt-8 grid gap-6 lg:grid-cols-[15rem_1fr] lg:gap-7">
       <div role="tablist" aria-label="Roles" aria-orientation="vertical" className="flex flex-col">
         {ROLES.map((r) => (
           <button
@@ -220,7 +260,7 @@ export function RoleConsole() {
       <div
         key={active}
         role="tabpanel"
-        className="animate-in fade-in slide-in-from-bottom-2 rounded-lg border border-border bg-card p-5 shadow-tile duration-300 sm:p-6"
+        className="min-w-0 animate-in fade-in slide-in-from-bottom-2 rounded-lg border border-border bg-card p-5 shadow-tile duration-300 sm:p-6"
       >
         <Panel />
       </div>

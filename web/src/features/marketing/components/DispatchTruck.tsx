@@ -1,20 +1,30 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 
 /**
- * A procedural low-poly box truck — not a borrowed glTF asset, so its
- * proportions and the hi-vis stripe match this product's own brand mark
- * (see DispatchMark) instead of a generic stock truck model. Built from
- * primitives, same spirit as the brand mark being hand-drawn rather than a
- * stock lucide icon.
+ * A procedural box truck — not a borrowed glTF asset, so its proportions and
+ * the hi-vis stripe match this product's own brand mark (see DispatchMark)
+ * instead of a generic stock truck model. Built from primitives, same spirit
+ * as the brand mark being hand-drawn rather than a stock lucide icon.
  *
- * Forward is local -Z (three.js's default "facing" axis), length runs
- * along Z, width along X — so the parent can orient it with a plain
- * `atan2`-derived rotation.y instead of a custom offset.
+ * The cab is painted in the product teal (not near-black) so it reads as a
+ * cab at dusk instead of a dark void, and the lamps sit inside real housings
+ * so they stop looking like orbs floating in front of nothing.
+ *
+ * Forward is local -Z (three.js's default "facing" axis), length runs along
+ * Z, width along X — so the parent can orient it with a plain atan2-derived
+ * rotation.y instead of a custom offset.
  */
+
+const CAB_TEAL = "#1e6f7e";
+const PANEL_DARK = "#141b21";
+const CREAM = "#eae6db";
+const HIVIS = "#e8850c";
+
 export function DispatchTruck({ moving = false }: { moving?: boolean }) {
-  const wheelRefs = useRef<THREE.Mesh[]>([]);
+  const wheelRefs = useRef<THREE.Group[]>([]);
 
   useFrame((_, delta) => {
     if (!moving) return;
@@ -23,68 +33,125 @@ export function DispatchTruck({ moving = false }: { moving?: boolean }) {
     }
   });
 
+  // x, z of each wheel; y is fixed at the axle height below.
   const wheelPositions = useMemo(
     () =>
       [
-        [0.5, -0.28, -0.55],
-        [-0.5, -0.28, -0.55],
-        [0.5, -0.28, 0.6],
-        [-0.5, -0.28, 0.6],
+        [0.5, -0.55],
+        [-0.5, -0.55],
+        [0.5, 0.6],
+        [-0.5, 0.6],
       ] as const,
     [],
   );
 
   return (
     <group position={[0, 0.5, 0]}>
+      {/* Chassis rail the body and wheels hang off — grounds the truck visually */}
+      <mesh position={[0, -0.26, 0.05]} castShadow>
+        <boxGeometry args={[0.74, 0.14, 2.5]} />
+        <meshStandardMaterial color={PANEL_DARK} roughness={0.7} metalness={0.5} />
+      </mesh>
+
       {/* Cargo box (behind the cab, toward +Z) — clearcoat for a painted-sheet-metal look */}
-      <mesh position={[0, 0.15, 0.2]} castShadow receiveShadow>
-        <boxGeometry args={[0.95, 0.95, 1.5]} />
-        <meshPhysicalMaterial color="#e9e5da" roughness={0.5} metalness={0.15} clearcoat={0.3} clearcoatRoughness={0.3} />
+      <RoundedBox args={[0.98, 1.0, 1.55]} radius={0.04} smoothness={3} position={[0, 0.18, 0.28]} castShadow receiveShadow>
+        <meshPhysicalMaterial color={CREAM} roughness={0.46} metalness={0.15} clearcoat={0.4} clearcoatRoughness={0.26} envMapIntensity={1.15} />
+      </RoundedBox>
+      {/* Hi-vis stripe down each flank — emissive and untone-mapped so Bloom reads it as lit */}
+      {[0.5, -0.5].map((x) => (
+        <mesh key={x} position={[x, -0.06, 0.28]} castShadow>
+          <boxGeometry args={[0.01, 0.14, 1.55]} />
+          <meshStandardMaterial color={HIVIS} emissive={HIVIS} emissiveIntensity={1.3} roughness={0.5} toneMapped={false} />
+        </mesh>
+      ))}
+      {/* Rear doors (toward +Z): a centre seam and two handles so the back reads as doors, not a blank wall */}
+      <mesh position={[0, 0.18, 1.06]}>
+        <boxGeometry args={[0.03, 0.9, 0.02]} />
+        <meshStandardMaterial color="#cfc9bb" roughness={0.6} metalness={0.1} />
       </mesh>
-      {/* Hi-vis stripe along the cargo box — emissive and untone-mapped so Bloom picks it up */}
-      <mesh position={[0.476, -0.08, 0.2]} castShadow>
-        <boxGeometry args={[0.01, 0.14, 1.5]} />
-        <meshStandardMaterial color="#e8850c" emissive="#e8850c" emissiveIntensity={1.4} roughness={0.5} toneMapped={false} />
-      </mesh>
-      <mesh position={[-0.476, -0.08, 0.2]} castShadow>
-        <boxGeometry args={[0.01, 0.14, 1.5]} />
-        <meshStandardMaterial color="#e8850c" emissive="#e8850c" emissiveIntensity={1.4} roughness={0.5} toneMapped={false} />
-      </mesh>
+      {[0.2, -0.2].map((x) => (
+        <mesh key={x} position={[x, 0.1, 1.07]} castShadow>
+          <boxGeometry args={[0.035, 0.22, 0.04]} />
+          <meshStandardMaterial color={PANEL_DARK} roughness={0.5} metalness={0.5} />
+        </mesh>
+      ))}
 
-      {/* Cab (front, toward -Z) — glossy painted metal */}
-      <mesh position={[0, -0.05, -0.78]} castShadow receiveShadow>
-        <boxGeometry args={[0.88, 0.65, 0.55]} />
-        <meshPhysicalMaterial color="#1c232b" roughness={0.35} metalness={0.25} clearcoat={0.6} clearcoatRoughness={0.15} />
-      </mesh>
+      {/* Cab (front, toward -Z) — glossy painted teal metal */}
+      <RoundedBox args={[0.92, 0.74, 0.62]} radius={0.05} smoothness={3} position={[0, 0.02, -0.82]} castShadow receiveShadow>
+        <meshPhysicalMaterial color={CAB_TEAL} roughness={0.3} metalness={0.3} clearcoat={0.85} clearcoatRoughness={0.1} envMapIntensity={1.35} />
+      </RoundedBox>
+      {/* Lower hood block, slightly narrower, carries the grille + lamps */}
+      <RoundedBox args={[0.86, 0.34, 0.26] as [number, number, number]} radius={0.04} smoothness={3} position={[0, -0.3, -1.0]} castShadow>
+        <meshPhysicalMaterial color={CAB_TEAL} roughness={0.34} metalness={0.3} clearcoat={0.6} clearcoatRoughness={0.16} />
+      </RoundedBox>
       {/* Windshield — glass via transmission */}
-      <mesh position={[0, 0.08, -1.02]} rotation={[Math.PI * 0.08, 0, 0]} castShadow>
-        <boxGeometry args={[0.8, 0.38, 0.08]} />
-        <meshPhysicalMaterial color="#4a6472" roughness={0.05} metalness={0.1} transmission={0.5} thickness={0.2} ior={1.4} />
+      <mesh position={[0, 0.2, -1.07]} rotation={[Math.PI * 0.09, 0, 0]} castShadow>
+        <boxGeometry args={[0.82, 0.4, 0.07]} />
+        <meshPhysicalMaterial color="#9fc6d6" roughness={0.04} metalness={0.1} transmission={0.55} thickness={0.2} ior={1.4} envMapIntensity={1.7} />
       </mesh>
-      {/* Headlights — bright and untone-mapped so Bloom reads them as lit */}
-      <mesh position={[0.3, -0.18, -1.08]}>
-        <sphereGeometry args={[0.05, 12, 8]} />
-        <meshStandardMaterial color="#fff6dd" emissive="#fff6dd" emissiveIntensity={2.5} toneMapped={false} />
+      {/* Side mirrors on arms */}
+      {[0.52, -0.52].map((x) => (
+        <group key={x} position={[x, 0.16, -0.95]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.1, 0.03, 0.03]} />
+            <meshStandardMaterial color={PANEL_DARK} roughness={0.6} metalness={0.4} />
+          </mesh>
+          <mesh position={[Math.sign(x) * 0.08, 0, 0]} castShadow>
+            <boxGeometry args={[0.03, 0.16, 0.08]} />
+            <meshStandardMaterial color={PANEL_DARK} roughness={0.5} metalness={0.4} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Front bumper + grille */}
+      <mesh position={[0, -0.46, -1.12]} castShadow>
+        <boxGeometry args={[0.92, 0.13, 0.12]} />
+        <meshStandardMaterial color={PANEL_DARK} roughness={0.55} metalness={0.55} />
       </mesh>
-      <mesh position={[-0.3, -0.18, -1.08]}>
-        <sphereGeometry args={[0.05, 12, 8]} />
-        <meshStandardMaterial color="#fff6dd" emissive="#fff6dd" emissiveIntensity={2.5} toneMapped={false} />
+      <mesh position={[0, -0.24, -1.12]}>
+        <boxGeometry args={[0.58, 0.16, 0.04]} />
+        <meshStandardMaterial color="#0d1317" roughness={0.45} metalness={0.6} />
       </mesh>
 
-      {/* Wheels */}
-      {wheelPositions.map((pos, i) => (
-        <mesh
+      {/* Headlights — housing + a bright untone-mapped lamp seated inside it (no floating orbs) */}
+      {[0.32, -0.32].map((x) => (
+        <group key={x} position={[x, -0.26, -1.12]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.17, 0.12, 0.06]} />
+            <meshStandardMaterial color="#0d1317" roughness={0.4} metalness={0.5} />
+          </mesh>
+          <mesh position={[0, 0, -0.04]}>
+            <boxGeometry args={[0.12, 0.08, 0.02]} />
+            <meshStandardMaterial color="#fff6dd" emissive="#fff6dd" emissiveIntensity={2.6} toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
+      {/* Roof marker lights — a row of small amber beads, the detail that says "goods vehicle" */}
+      {[0.22, 0, -0.22].map((x) => (
+        <mesh key={x} position={[x, 0.42, -1.04]}>
+          <boxGeometry args={[0.05, 0.03, 0.04]} />
+          <meshStandardMaterial color={HIVIS} emissive={HIVIS} emissiveIntensity={1.8} toneMapped={false} />
+        </mesh>
+      ))}
+
+      {/* Wheels — tire + metallic hub, spun as a group so the rim turns with the tire */}
+      {wheelPositions.map(([x, z], i) => (
+        <group
           key={i}
+          position={[x, -0.3, z]}
           ref={(el) => {
             if (el) wheelRefs.current[i] = el;
           }}
-          position={pos as unknown as [number, number, number]}
-          rotation={[0, 0, Math.PI / 2]}
-          castShadow
         >
-          <cylinderGeometry args={[0.24, 0.24, 0.18, 20]} />
-          <meshStandardMaterial color="#17191c" roughness={0.9} />
-        </mesh>
+          <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.26, 0.26, 0.19, 24]} />
+            <meshStandardMaterial color="#15181b" roughness={0.9} />
+          </mesh>
+          <mesh rotation={[0, 0, Math.PI / 2]} position={[Math.sign(x) * 0.02, 0, 0]}>
+            <cylinderGeometry args={[0.13, 0.13, 0.2, 20]} />
+            <meshStandardMaterial color="#8d949b" roughness={0.28} metalness={0.85} envMapIntensity={1.5} />
+          </mesh>
+        </group>
       ))}
     </group>
   );
